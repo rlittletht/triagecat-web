@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="triagecat-web.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>
