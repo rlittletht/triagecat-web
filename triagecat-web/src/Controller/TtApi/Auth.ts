@@ -1,6 +1,6 @@
 import { TtApiBase } from "./TtApiBase";
 import { IAppContext } from "../AppContext";
-import { AuthResult, EmptyAuthResult } from "../../model/AuthResult";
+import { AuthResult } from "../../Model/AuthResult";
 import { WebApiInterop } from "../WebApiInterop";
 
 export class Auth extends TtApiBase
@@ -25,7 +25,7 @@ export class Auth extends TtApiBase
         %%Function: Login
         %%Qualified: Auth.Login
     ----------------------------------------------------------------------------*/
-    async Login(email: string, password: string, groupId?: string): Promise<AuthResult>
+    async Login(email: string, password: string): Promise<AuthResult>
     {
         const results = await this.ApiInterop.FetchPost<AuthResult>(
             "api/auth/Login",

@@ -12,7 +12,7 @@
     }
 ----------------------------------------------------------------------------*/
 import React from 'react';
-import { AuthResult, EmptyAuthResult } from "../model/AuthResult";
+import { AuthResult, EmptyAuthResult } from "../Model/AuthResult";
 import { TtApi } from "./TtApi/TtApi";
 import { IAppContextMessages, AppContextMessages } from "./AppContextMessages";
 import { PerfTimer } from "./PerfTimer";

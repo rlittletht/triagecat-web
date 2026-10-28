@@ -1,6 +1,5 @@
 import { TtApiBase } from "./TtApiBase";
 import { IAppContext } from "../AppContext";
-import { AuthResult, EmptyAuthResult } from "../../model/AuthResult";
 import { WebApiInterop } from "../WebApiInterop";
 import { Asset } from "../../Model/Asset";
 import { MessageTypes } from "../AppContextMessages";

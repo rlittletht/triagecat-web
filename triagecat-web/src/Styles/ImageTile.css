@@ -1,9 +1,9 @@
 .triage-image-tile {
     position: relative;
     width: 100%;
-    aspect-ratio: 1;
+    height: 100%;
     overflow: hidden;
-    background: #222;
+    background: #444;
     border-radius: 5px;
                    }
 
@@ -29,28 +29,12 @@
 
 .triage-tile-stars {
     display: flex;
-    gap: 1px;
+    min-width: 100px;
                    }
 
-.triage-star-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px;
-    border: 0;
-    background: transparent;
-    color: #ffcf42;
-    cursor: pointer;
-                    }
-
-.triage-star-button svg {
-    width: 17px;
-    height: 17px;
-                        }
-
-.triage-star-button:focus-visible {
-    outline: 2px solid white;
-                                  }
+.triage-priority-dropdown {
+    width: 100%;
+                         }
 
 .triage-notes-button {
     color: white !important;

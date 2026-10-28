@@ -137,7 +137,7 @@ export class WebApiInterop
             if (errorReturn === undefined)
                 throw exc;
 
-            this.m_appContext.Messages.error([`Failed to call service function ${sApi}`, `Error: ${exc}`, ...TrError.linesFromError(exc)], MessageTypes.MessageBar)
+            this.m_appContext.Messages.error([`Failed to call service function ${sApi}`, `Error: ${exc}`, ...TtError.linesFromError(exc)], MessageTypes.MessageBar)
             return errorReturn;
         }
     }

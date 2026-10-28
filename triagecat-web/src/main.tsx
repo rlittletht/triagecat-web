@@ -1,6 +1,5 @@
 
 import React from 'react';
-import { StrictMode } from 'react'
 import { ToastProvider } from './Components/ToastProvider';
 import { createRoot } from 'react-dom/client'
 import './index.css'

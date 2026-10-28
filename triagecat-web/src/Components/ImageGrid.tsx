@@ -37,8 +37,6 @@ const GAP = 10;
 
 export interface ImageGridProps
 {
-    serviceUrl: string;
-    updateUrl?: string;
     initialTileSize?: number;
     initialVisibleRows?: number;
     initialPageSize?: number;
@@ -47,7 +45,7 @@ export interface ImageGridProps
 
 export class ImageGrid extends React.Component<ImageGridProps, State>
 {
-    context!: IAppContext;
+    declare context: IAppContext;
     static contextType = TheAppContext;
 
     private controller?: AbortController;
@@ -98,30 +96,32 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             state => ({
                 images: state.images.map(image => image.assetId === id ? { ...image, ...patch } : image)
             }));
-        if (this.props.updateUrl)
-            void this.persistUpdate(id, patch);
+
+        // call service to update image metadata here
+//        if (this.props.updateUrl)
+//            void this.persistUpdate(id, patch);
     }
 
-    private async persistUpdate(id: string, patch: Partial<Asset>): Promise<void>
-    {
-        try
-        {
-            const response = await fetch(
-                this.props.updateUrl!,
-                {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ id, ...patch })
-                });
-            if (!response.ok)
-                throw new Error(`HTTP ${response.status}`);
-        }
-        catch (error)
-        {
-            // Replace with your application's toast/error handling and retry policy.
-            console.error("Could not save image metadata:", error);
-        }
-    }
+    //private async persistUpdate(id: string, patch: Partial<Asset>): Promise<void>
+    //{
+    //    try
+    //    {
+    //        const response = await fetch(
+    //            this.props.updateUrl!,
+    //            {
+    //                method: "PATCH",
+    //                headers: { "Content-Type": "application/json" },
+    //                body: JSON.stringify({ id, ...patch })
+    //            });
+    //        if (!response.ok)
+    //            throw new Error(`HTTP ${response.status}`);
+    //    }
+    //    catch (error)
+    //    {
+    //        // Replace with your application's toast/error handling and retry policy.
+    //        console.error("Could not save image metadata:", error);
+    //    }
+    //}
 
     private renderToolbar(totalPages: number): React.ReactNode
     {
@@ -142,12 +142,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     <Text>Visible rows</Text>
                     <Dropdown value={String(visibleRows)} selectedOptions={[String(visibleRows)]}
                               onOptionSelect={(_, data) => this.setState({ visibleRows: Number(data.optionValue) })}>
-                        {[2, 3, 4, 5, 6, 8].map(n => <Option key={n} value={String(n)}>{n}</Option>)}
+                        {[2, 3, 4, 5, 6, 8].map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
                     </Dropdown>
                     <Text>Images/page</Text>
                     <Dropdown value={String(pageSize)} selectedOptions={[String(pageSize)]}
                               onOptionSelect={(_, data) => this.setState({ pageSize: Number(data.optionValue), page: 1 })}>
-                        {[50, 100, 200, 500].map(n => <Option key={n} value={String(n)}>{n}</Option>)}
+                        {[50, 100, 200, 500].map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
                     </Dropdown>
                 </div>
             </div>
@@ -215,8 +215,8 @@ image => (
                                     <ImageTile
                                         key={image.assetId}
                                         image={image}
-                                        onRatingChanged={(id, rating) => this.updateImage(id, { rating })}
-                                        onNotesRequested={selected => this.setState({ editingId: selected.id, draftNotes: selected.notes ?? "" })}
+                                        onRatingChanged={(id, priority) => this.updateImage(id, { priority })}
+                                        onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
                                         onImageClicked={this.props.onImageClicked}/>
                                 ))}
                              </div>}

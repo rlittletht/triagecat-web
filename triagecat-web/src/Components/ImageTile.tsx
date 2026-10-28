@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Button, Tooltip } from "@fluentui/react-components";
-import { NoteRegular, StarFilled, StarRegular } from "@fluentui/react-icons";
+import { NoteRegular } from "@fluentui/react-icons";
 import { Asset } from "../Model/Asset";
+import { ImagePriority } from "./ImagePriority";
 
 import "../Styles//ImageTile.css";
 
@@ -15,31 +16,6 @@ interface ImageTileProps
 
 export class ImageTile extends React.PureComponent<ImageTileProps>
 {
-    private renderStars(): React.ReactNode
-    {
-        const { image } = this.props;
-        return (
-            <div className="triage-tile-stars" aria-label={`Rating: ${image.priority} of 5`}>
-                {[1, 2, 3, 4, 5].map(
-                    value => (
-                        <button
-                            key={value}
-                            type="button"
-                            className="triage-star-button"
-                            title={`${value} stars`}
-                            aria-label={`Rate ${image.path} ${value} stars`}
-                            onClick={event =>
-                        {
-                            event.stopPropagation();
-                            this.props.onRatingChanged(image.assetId, image.priority === value ? 0 : value);
-                        }}>
-                            {value <= image.priority ? <StarFilled/> : <StarRegular/>}
-                        </button>
-                    ))}
-            </div>
-        );
-    }
-
     render(): React.ReactNode
     {
         const { image, onNotesRequested, onImageClicked } = this.props;
@@ -51,7 +27,10 @@ export class ImageTile extends React.PureComponent<ImageTileProps>
                     decoding="async"
                     onClick={() => onImageClicked?.(image)}/>
                 <div className="triage-tile-overlay">
-                    {this.renderStars()}
+                    <ImagePriority
+                        imagePath={image.path}
+                        priority={image.priority}
+                        onPriorityChanged={priority => this.props.onRatingChanged(image.assetId, priority)}/>
                     <Tooltip content={image.notes ? "Edit notes" : "Add notes"} relationship="label">
                         <Button
                             size="small"
