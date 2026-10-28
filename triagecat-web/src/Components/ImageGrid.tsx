@@ -1,0 +1,228 @@
+import * as React from "react";
+import { IAppContext, TheAppContext } from "../Controller/AppContext";
+import
+{
+    Button,
+    Dialog,
+    DialogActions,
+    DialogBody,
+    DialogContent,
+    DialogSurface,
+    DialogTitle,
+    Dropdown,
+    Option,
+    Spinner,
+    Text,
+    Textarea
+} from "@fluentui/react-components";
+
+import { Asset } from "../Model/Asset";
+import { ImageTile } from "./ImageTile";
+import "../Styles/ImageGrid.css";
+
+interface State
+{
+    images: Asset[];
+    page: number;
+    pageSize: number;
+    tileSize: number;
+    visibleRows: number;
+    loading: boolean;
+    error?: string;
+    editingId?: string;
+    draftNotes: string;
+}
+
+const GAP = 10;
+
+export interface ImageGridProps
+{
+    serviceUrl: string;
+    updateUrl?: string;
+    initialTileSize?: number;
+    initialVisibleRows?: number;
+    initialPageSize?: number;
+    onImageClicked?: (image: Asset) => void;
+}
+
+export class ImageGrid extends React.Component<ImageGridProps, State>
+{
+    context!: IAppContext;
+    static contextType = TheAppContext;
+
+    private controller?: AbortController;
+
+    constructor(props: ImageGridProps)
+    {
+        super(props);
+        this.state = {
+            images: [],
+            page: 1,
+            pageSize: props.initialPageSize ?? 100,
+            tileSize: props.initialTileSize ?? 160,
+            visibleRows: props.initialVisibleRows ?? 4,
+            loading: true,
+            draftNotes: ""
+        };
+    }
+
+    componentDidMount(): void { void this.loadManifest(); }
+
+    componentWillUnmount(): void { this.controller?.abort(); }
+
+    private async loadManifest(): Promise<void>
+    {
+        this.controller?.abort();
+        const controller = new AbortController();
+        this.controller = controller;
+        this.setState({ loading: true, error: undefined });
+        try
+        {
+            const images = await this.context.WebApi.Assets.GetAllAssets();
+
+            if (!Array.isArray(images))
+                throw new Error("Expected an array of images");
+            if (!controller.signal.aborted)
+                this.setState({ images, loading: false, page: 1 });
+        }
+        catch (error)
+        {
+            if (!controller.signal.aborted)
+                this.setState({ loading: false, error: String(error) });
+        }
+    }
+
+    private updateImage(id: string, patch: Partial<Asset>): void
+    {
+        this.setState(
+            state => ({
+                images: state.images.map(image => image.assetId === id ? { ...image, ...patch } : image)
+            }));
+        if (this.props.updateUrl)
+            void this.persistUpdate(id, patch);
+    }
+
+    private async persistUpdate(id: string, patch: Partial<Asset>): Promise<void>
+    {
+        try
+        {
+            const response = await fetch(
+                this.props.updateUrl!,
+                {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id, ...patch })
+                });
+            if (!response.ok)
+                throw new Error(`HTTP ${response.status}`);
+        }
+        catch (error)
+        {
+            // Replace with your application's toast/error handling and retry policy.
+            console.error("Could not save image metadata:", error);
+        }
+    }
+
+    private renderToolbar(totalPages: number): React.ReactNode
+    {
+        const { page, pageSize, tileSize, visibleRows } = this.state;
+        return (
+            <div className="triage-toolbar">
+                <div className="triage-navigation">
+                    <Button disabled={page === 1} onClick={() => this.setState({ page: page - 1 })}>Previous</Button>
+                    <Text>Page {page} of {totalPages}</Text>
+                    <Button disabled={page >= totalPages} onClick={() => this.setState({ page: page + 1 })}>Next</Button>
+                </div>
+                <div className="triage-options">
+                    <Text>Tile size</Text>
+                    <Dropdown value={`${tileSize}px`} selectedOptions={[String(tileSize)]}
+                              onOptionSelect={(_, data) => this.setState({ tileSize: Number(data.optionValue) })}>
+                        {[100, 140, 160, 200, 240, 300, 480].map(n => <Option key={n} value={String(n)} text={`${n}px`}>{n}px</Option>)}
+                    </Dropdown>
+                    <Text>Visible rows</Text>
+                    <Dropdown value={String(visibleRows)} selectedOptions={[String(visibleRows)]}
+                              onOptionSelect={(_, data) => this.setState({ visibleRows: Number(data.optionValue) })}>
+                        {[2, 3, 4, 5, 6, 8].map(n => <Option key={n} value={String(n)}>{n}</Option>)}
+                    </Dropdown>
+                    <Text>Images/page</Text>
+                    <Dropdown value={String(pageSize)} selectedOptions={[String(pageSize)]}
+                              onOptionSelect={(_, data) => this.setState({ pageSize: Number(data.optionValue), page: 1 })}>
+                        {[50, 100, 200, 500].map(n => <Option key={n} value={String(n)}>{n}</Option>)}
+                    </Dropdown>
+                </div>
+            </div>
+        );
+    }
+
+    private renderNotesDialog(): React.ReactNode
+    {
+        const { editingId, draftNotes } = this.state;
+        return (
+            <Dialog open={editingId !== undefined} onOpenChange={(_, data) =>
+            {
+                if (!data.open)
+ this.setState({ editingId: undefined });
+            }}>
+                <DialogSurface>
+                    <DialogBody>
+                        <DialogTitle>Image notes</DialogTitle>
+                        <DialogContent>
+                            <Textarea
+                                resize="vertical"
+                                rows={6}
+                                style={{ width: "100%" }}
+                                value={draftNotes}
+                                onChange={(_, data) => this.setState({ draftNotes: data.value })}
+                            />
+                        </DialogContent>
+                        <DialogActions>
+                            <Button appearance="secondary" onClick={() => this.setState({ editingId: undefined })}>Cancel</Button>
+                            <Button appearance="primary" onClick={() =>
+                            {
+                                if (editingId !== undefined)
+ this.updateImage(editingId, { notes: draftNotes });
+                                this.setState({ editingId: undefined });
+                            }}>Save</Button>
+                        </DialogActions>
+                    </DialogBody>
+                </DialogSurface>
+            </Dialog>
+        );
+    }
+
+    render(): React.ReactNode
+    {
+        const { images, page, pageSize, tileSize, visibleRows, loading, error } = this.state;
+        const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
+        const visibleImages = images.slice((page - 1) * pageSize, page * pageSize);
+        const viewportHeight = visibleRows * tileSize + (visibleRows - 1) * GAP;
+        return (
+            <div className="triage-container">
+                {this.renderToolbar(totalPages)}
+                <div className="triage-scroll-area" style={{ height: viewportHeight }}>
+                    {loading
+                         ? <div className="triage-status">
+                               <Spinner label="Loading image manifest..."/>
+                           </div>
+                         : error
+                           ? <div className="triage-status" role="alert">{error}</div>
+                           : <div className="triage-image-grid" style={{
+                                gridTemplateColumns: `repeat(auto-fill, minmax(${tileSize}px, 1fr))`,
+                                gridAutoRows: `${tileSize}px`
+                            }}>
+                                 {visibleImages.map(
+image => (
+                                    <ImageTile
+                                        key={image.assetId}
+                                        image={image}
+                                        onRatingChanged={(id, rating) => this.updateImage(id, { rating })}
+                                        onNotesRequested={selected => this.setState({ editingId: selected.id, draftNotes: selected.notes ?? "" })}
+                                        onImageClicked={this.props.onImageClicked}/>
+                                ))}
+                             </div>}
+                </div>
+                {this.renderNotesDialog()}
+            </div>
+        );
+    }
+}

@@ -1,0 +1,68 @@
+.triage-image-tile {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #222;
+    border-radius: 5px;
+                   }
+
+.triage-image-tile > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: pointer;
+                         }
+
+.triage-tile-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .88));
+                     }
+
+.triage-tile-stars {
+    display: flex;
+    gap: 1px;
+                   }
+
+.triage-star-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: #ffcf42;
+    cursor: pointer;
+                    }
+
+.triage-star-button svg {
+    width: 17px;
+    height: 17px;
+                        }
+
+.triage-star-button:focus-visible {
+    outline: 2px solid white;
+                                  }
+
+.triage-notes-button {
+    color: white !important;
+                     }
+
+.triage-notes-indicator {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffcf42;
+    pointer-events: none;
+                        }

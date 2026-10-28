@@ -1,28 +1,30 @@
 
 import React from 'react';
-import {StrictMode} from 'react'
-import { ToastProvider } from './components/ToastProvider';
+import { StrictMode } from 'react'
+import { ToastProvider } from './Components/ToastProvider';
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
 import { rexBlueThemeLight } from "./rexBlueTheme";
 import { FluentProvider } from '@fluentui/react-components'
-import {AppContext, TheAppContext} from "./controller/AppContext";
+import { AppContext, TheAppContext } from "./Controller/AppContext";
 import { TtApi } from "./Controller/TtApi/TtApi";
+import { ImageGrid } from "./Components/ImageGrid";
 
 const appContext: AppContext = new AppContext();
 
-appContext.m_trApi = new TtApi("https://localhost:7102", appContext);
+appContext.m_trApi = new TtApi("http://localhost:7209", appContext);
 
 
 createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <FluentProvider theme={rexBlueThemeLight}>
-      <TheAppContext.Provider value={appContext}>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
-      </TheAppContext.Provider>
-    </FluentProvider>
-  </React.StrictMode>
+    <React.StrictMode>
+        <FluentProvider theme={rexBlueThemeLight} style={{ minHeight: "100vh" }}>
+            <TheAppContext.Provider value={appContext}>
+                <ToastProvider>
+                    <ImageGrid initialTileSize={160}
+                               initialVisibleRows={4}
+                               initialPageSize={100}/>
+                </ToastProvider>
+            </TheAppContext.Provider>
+        </FluentProvider>
+    </React.StrictMode>
 );
