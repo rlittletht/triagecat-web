@@ -9,6 +9,7 @@ import "../Styles//ImageTile.css";
 interface ImageTileProps
 {
     image: Asset;
+    tilesize: number;
     onRatingChanged: (id: string, rating: number) => void;
     onNotesRequested: (image: Asset) => void;
     onImageClicked?: (image: Asset) => void;
@@ -28,6 +29,7 @@ export class ImageTile extends React.PureComponent<ImageTileProps>
                     onClick={() => onImageClicked?.(image)}/>
                 <div className="triage-tile-overlay">
                     <ImagePriority
+                        tilesize={this.props.tilesize}
                         imagePath={image.path}
                         priority={image.priority}
                         onPriorityChanged={priority => this.props.onRatingChanged(image.assetId, priority)}/>

@@ -27,11 +27,6 @@
     background: linear-gradient(transparent, rgba(0, 0, 0, .88));
                      }
 
-.triage-tile-stars {
-    display: flex;
-    min-width: 100px;
-                   }
-
 .triage-priority-dropdown {
     width: 100%;
                          }

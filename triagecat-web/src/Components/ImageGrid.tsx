@@ -3,20 +3,14 @@ import { IAppContext, TheAppContext } from "../Controller/AppContext";
 import
 {
     Button,
-    Dialog,
-    DialogActions,
-    DialogBody,
-    DialogContent,
-    DialogSurface,
-    DialogTitle,
     Dropdown,
     Option,
     Spinner,
-    Text,
-    Textarea
+    Text
 } from "@fluentui/react-components";
 
 import { Asset } from "../Model/Asset";
+import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
 import "../Styles/ImageGrid.css";
 
@@ -43,6 +37,9 @@ export interface ImageGridProps
     onImageClicked?: (image: Asset) => void;
 }
 
+/*----------------------------------------------------------------------------
+    %%Class: ImageGrid
+----------------------------------------------------------------------------*/
 export class ImageGrid extends React.Component<ImageGridProps, State>
 {
     declare context: IAppContext;
@@ -64,22 +61,43 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         };
     }
 
-    componentDidMount(): void { void this.loadManifest(); }
+    /*----------------------------------------------------------------------------
+        %%Function: componentDidMount
+        %%Qualified: ImageGrid.componentDidMount
+    ----------------------------------------------------------------------------*/
+    componentDidMount(): void
+    {
+        void this.loadManifest();
+    }
 
-    componentWillUnmount(): void { this.controller?.abort(); }
+    /*----------------------------------------------------------------------------
+        %%Function: componentWillUnmount
+        %%Qualified: ImageGrid.componentWillUnmount
+    ----------------------------------------------------------------------------*/
+    componentWillUnmount(): void
+    {
+        this.controller?.abort();
+    }
 
+    /*----------------------------------------------------------------------------
+        %%Function: loadManifest
+        %%Qualified: ImageGrid.loadManifest
+    ----------------------------------------------------------------------------*/
     private async loadManifest(): Promise<void>
     {
         this.controller?.abort();
         const controller = new AbortController();
         this.controller = controller;
+
         this.setState({ loading: true, error: undefined });
+
         try
         {
             const images = await this.context.WebApi.Assets.GetAllAssets();
 
             if (!Array.isArray(images))
                 throw new Error("Expected an array of images");
+
             if (!controller.signal.aborted)
                 this.setState({ images, loading: false, page: 1 });
         }
@@ -98,8 +116,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             }));
 
         // call service to update image metadata here
-//        if (this.props.updateUrl)
-//            void this.persistUpdate(id, patch);
+        //        if (this.props.updateUrl)
+        //            void this.persistUpdate(id, patch);
     }
 
     //private async persistUpdate(id: string, patch: Partial<Asset>): Promise<void>
@@ -154,45 +172,9 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         );
     }
 
-    private renderNotesDialog(): React.ReactNode
-    {
-        const { editingId, draftNotes } = this.state;
-        return (
-            <Dialog open={editingId !== undefined} onOpenChange={(_, data) =>
-            {
-                if (!data.open)
- this.setState({ editingId: undefined });
-            }}>
-                <DialogSurface>
-                    <DialogBody>
-                        <DialogTitle>Image notes</DialogTitle>
-                        <DialogContent>
-                            <Textarea
-                                resize="vertical"
-                                rows={6}
-                                style={{ width: "100%" }}
-                                value={draftNotes}
-                                onChange={(_, data) => this.setState({ draftNotes: data.value })}
-                            />
-                        </DialogContent>
-                        <DialogActions>
-                            <Button appearance="secondary" onClick={() => this.setState({ editingId: undefined })}>Cancel</Button>
-                            <Button appearance="primary" onClick={() =>
-                            {
-                                if (editingId !== undefined)
- this.updateImage(editingId, { notes: draftNotes });
-                                this.setState({ editingId: undefined });
-                            }}>Save</Button>
-                        </DialogActions>
-                    </DialogBody>
-                </DialogSurface>
-            </Dialog>
-        );
-    }
-
     render(): React.ReactNode
     {
-        const { images, page, pageSize, tileSize, visibleRows, loading, error } = this.state;
+        const { images, page, pageSize, tileSize, visibleRows, loading, error, editingId, draftNotes } = this.state;
         const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
         const visibleImages = images.slice((page - 1) * pageSize, page * pageSize);
         const viewportHeight = visibleRows * tileSize + (visibleRows - 1) * GAP;
@@ -210,18 +192,31 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                                 gridTemplateColumns: `repeat(auto-fill, minmax(${tileSize}px, 1fr))`,
                                 gridAutoRows: `${tileSize}px`
                             }}>
-                                 {visibleImages.map(
-image => (
-                                    <ImageTile
-                                        key={image.assetId}
-                                        image={image}
-                                        onRatingChanged={(id, priority) => this.updateImage(id, { priority })}
-                                        onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
-                                        onImageClicked={this.props.onImageClicked}/>
-                                ))}
+                                 {
+                                    visibleImages.map(
+                                    image => (
+                                        <ImageTile
+                                            key={image.assetId}
+                                            image={image}
+                                            tilesize={tileSize}
+                                            onRatingChanged={(id, priority) => this.updateImage(id, { priority })}
+                                            onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
+                                            onImageClicked={this.props.onImageClicked}/>
+                                            ))
+                                }
                              </div>}
                 </div>
-                {this.renderNotesDialog()}
+                <ImageNotesDialog
+                    open={editingId !== undefined}
+                    notes={draftNotes}
+                    onNotesChanged={notes => this.setState({ draftNotes: notes })}
+                    onCancel={() => this.setState({ editingId: undefined })}
+                    onSave={() =>
+                    {
+                        if (editingId !== undefined)
+                            this.updateImage(editingId, { notes: draftNotes });
+                        this.setState({ editingId: undefined });
+                    }}/>
             </div>
         );
     }

@@ -4,6 +4,7 @@ import { Dropdown, Option } from "@fluentui/react-components";
 interface ImagePriorityProps
 {
     imagePath: string;
+    tilesize: number;
     priority: number;
     onPriorityChanged: (priority: number) => void;
 }
@@ -21,6 +22,7 @@ export function ImagePriority(props: ImagePriorityProps): React.ReactNode
         <div className="triage-tile-stars" aria-label={`Priority: ${priorityLabel}`}>
             <Dropdown
                 size="small"
+                style={{minWidth: `${props.tilesize / 4}px`}}
                 value={priorityLabel}
                 selectedOptions={[String(selectedPriority)]}
                 className="triage-priority-dropdown"
