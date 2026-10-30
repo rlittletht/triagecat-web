@@ -14,10 +14,12 @@ export class Users extends TtApiBase
     {
         const visibleRows = Number((preferences as any).visibleRows);
         const imagesPerPage = Number((preferences as any).imagesPerPage);
+        const tileSize = Number((preferences as any).tileSize);
 
         return {
             visibleRows: Number.isFinite(visibleRows) ? visibleRows : 0,
             imagesPerPage: Number.isFinite(imagesPerPage) ? imagesPerPage : 0,
+            tileSize: Number.isFinite(tileSize) ? tileSize : 0
         };
     }
 

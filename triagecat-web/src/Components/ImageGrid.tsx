@@ -126,7 +126,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
     }
 
-    private updateUserPreferences(updatedPreferences: { visibleRows?: number; imagesPerPage?: number }): void
+    private updateUserPreferences(updatedPreferences: { visibleRows?: number; imagesPerPage?: number; tileSize?: number }): void
     {
         const basePreferences = this.context.userPreferences;
         const mergedPreferences = {
@@ -193,11 +193,13 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     private async onAuthChanged(): Promise<void>
     {
         this.syncAuthStateFromContext();
-        const { visibleRows, imagesPerPage } = this.context.userPreferences;
+        const { visibleRows, imagesPerPage, tileSize } = this.context.userPreferences;
+        const tileSizes = s_staticConfig.availableTileSizes;
 
         this.setState({
             visibleRows: visibleRows > 0 ? visibleRows : this.state.visibleRows,
             pageSize: imagesPerPage > 0 ? imagesPerPage : this.state.pageSize,
+            tileSize: tileSize > 0 && tileSizes.includes(tileSize) ? tileSize : this.state.tileSize,
             page: 1
         });
 
@@ -234,7 +236,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                             max={tileSizes.length - 1}
                             step={1}
                             value={tileSizeIndex}
-                            onChange={(_, data) => this.setState({ tileSize: tileSizes[data.value] })}
+                            onChange={(_, data) =>
+                            {
+                                const updatedTileSize = tileSizes[data.value];
+                                this.setState({ tileSize: updatedTileSize });
+                                this.updateUserPreferences({ tileSize: updatedTileSize });
+                            }}
                             aria-label="Tile size"
                         />
                         <Text>{tileSize}px</Text>
