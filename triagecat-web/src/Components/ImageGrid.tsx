@@ -10,6 +10,7 @@ import
 } from "@fluentui/react-components";
 
 import { Asset } from "../Model/Asset";
+import { EmptyAuthResult } from "../Model/AuthResult";
 import { AuthInfo } from "./AuthInfo";
 import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
@@ -151,18 +152,32 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         try
         {
             const authResult = await this.context.WebApi.Auth.GetAuthInfo();
-            this.setState({ userEmail: authResult.email, showLoginLink: authResult.email === "" });
+            this.context.setAuthInfo(authResult);
+            this.syncAuthStateFromContext();
         }
         catch (error)
         {
             if (this.isUnauthorizedError(error))
             {
-                this.setState({ userEmail: undefined, showLoginLink: true });
+                this.context.setAuthInfo(EmptyAuthResult);
+                this.syncAuthStateFromContext();
                 return;
             }
 
             this.context.logError(`Failed to retrieve current user info: ${String(error)}`);
         }
+    }
+
+    private syncAuthStateFromContext(): void
+    {
+        const authInfo = this.context.getAuthInfo();
+        this.setState({ userEmail: authInfo.email, showLoginLink: authInfo.email === "" });
+    }
+
+    private async onAuthChanged(): Promise<void>
+    {
+        this.syncAuthStateFromContext();
+        await this.loadManifest();
     }
 
     private isUnauthorizedError(error: unknown): boolean
@@ -182,7 +197,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     <Button disabled={page >= totalPages} onClick={() => this.setState({ page: page + 1 })}>Next</Button>
                 </div>
                 <div className="triage-auth-info">
-                    <AuthInfo userEmail={userEmail} showLoginLink={showLoginLink}/>
+                    <AuthInfo userEmail={userEmail} showLoginLink={showLoginLink} onAuthChanged={() => void this.onAuthChanged()}/>
                 </div>
                 <div className="triage-options">
                     <Text>Tile size</Text>

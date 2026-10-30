@@ -29,6 +29,9 @@ export interface IAppContext
 
     readonly WebApi: TtApi;
 
+    getAuthInfo(): AuthResult;
+    setAuthInfo(result: AuthResult): void;
+
     getAuthResult(): AuthResult;
     setAuthResult(result: AuthResult): void;
     updateAuthResult(): Promise<boolean>;
@@ -87,6 +90,11 @@ export class AppContext implements IAppContext
 
     getAuthResult()
     {
+        return this.getAuthInfo();
+    }
+
+    getAuthInfo()
+    {
         return this.m_authResult;
     }
 
@@ -100,7 +108,7 @@ export class AppContext implements IAppContext
 
         try
         {
-            this.setAuthResult(await this.m_trApi.Auth.GetAuthInfo());
+            this.setAuthInfo(await this.m_trApi.Auth.GetAuthInfo());
             return true;
         }
         catch (exc)
@@ -110,6 +118,11 @@ export class AppContext implements IAppContext
     }
 
     setAuthResult(result: AuthResult)
+    {
+        this.setAuthInfo(result);
+    }
+
+    setAuthInfo(result: AuthResult)
     {
         this.m_authResult = result;
     }
