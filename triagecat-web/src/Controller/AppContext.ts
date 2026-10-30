@@ -13,6 +13,7 @@
 ----------------------------------------------------------------------------*/
 import React from 'react';
 import { AuthResult, EmptyAuthResult } from "../Model/AuthResult";
+import { EmptyUserPreferences, UserPreferences } from "../Model/UserPreferences";
 import { TtApi } from "./TtApi/TtApi";
 import { IAppContextMessages, AppContextMessages } from "./AppContextMessages";
 import { PerfTimer } from "./PerfTimer";
@@ -29,11 +30,10 @@ export interface IAppContext
 
     readonly WebApi: TtApi;
 
-    getAuthInfo(): AuthResult;
-    setAuthInfo(result: AuthResult): void;
+    authInfo: AuthResult;
 
-    getAuthResult(): AuthResult;
-    setAuthResult(result: AuthResult): void;
+    userPreferences: UserPreferences;
+
     updateAuthResult(): Promise<boolean>;
 
     isAuthenticated: boolean;
@@ -48,6 +48,7 @@ export class AppContext implements IAppContext
 {
     Messages: AppContextMessages = new AppContextMessages();
     m_authResult: AuthResult = EmptyAuthResult;
+    m_userPreferences: UserPreferences = EmptyUserPreferences;
     m_addLogMessageDelegate: AddLogMessageDelegate = () => {};
     m_perfTimer: PerfTimer = new PerfTimer();
 
@@ -88,14 +89,24 @@ export class AppContext implements IAppContext
         this.m_addLogMessageDelegate = addMessageDelegate;
     }
 
-    getAuthResult()
-    {
-        return this.getAuthInfo();
-    }
-
-    getAuthInfo()
+    get authInfo()
     {
         return this.m_authResult;
+    }
+
+    set authInfo(result: AuthResult)
+    {
+        this.m_authResult = result;
+    }
+
+    get userPreferences()
+    {
+        return this.m_userPreferences;
+    }
+
+    set userPreferences(preferences: UserPreferences)
+    {
+        this.m_userPreferences = preferences;
     }
 
     async updateAuthResult(): Promise<boolean>
@@ -108,7 +119,7 @@ export class AppContext implements IAppContext
 
         try
         {
-            this.setAuthInfo(await this.m_trApi.Auth.GetAuthInfo());
+            this.authInfo = await this.m_trApi.Auth.GetAuthInfo();
             return true;
         }
         catch (exc)
@@ -117,15 +128,6 @@ export class AppContext implements IAppContext
         }
     }
 
-    setAuthResult(result: AuthResult)
-    {
-        this.setAuthInfo(result);
-    }
-
-    setAuthInfo(result: AuthResult)
-    {
-        this.m_authResult = result;
-    }
 }
 
 export const TheAppContext = React.createContext(new AppContext());

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { IAppContext, TheAppContext } from "../Controller/AppContext";
+import { EmptyUserPreferences } from "../Model/UserPreferences";
 import
 {
     Button,
@@ -62,7 +63,16 @@ export class Login extends React.Component<LoginProps, LoginState>
         try
         {
             const authInfo = await this.context.WebApi.Auth.Login(email.trim(), password);
-            this.context.setAuthInfo(authInfo);
+            this.context.authInfo = authInfo;
+
+            if (authInfo.userId !== "")
+            {
+                const preferences = await this.context.WebApi.Users.GetUserPreferences(authInfo.userId);
+                this.context.userPreferences = preferences;
+            }
+            else
+                this.context.userPreferences = EmptyUserPreferences;
+
             this.setState({ open: false, password: "", submitting: false });
             this.props.onLoggedIn?.();
         }

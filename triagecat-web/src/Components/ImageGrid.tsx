@@ -154,14 +154,14 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         try
         {
             const authResult = await this.context.WebApi.Auth.GetAuthInfo();
-            this.context.setAuthInfo(authResult);
+            this.context.authInfo = authResult;
             this.syncAuthStateFromContext();
         }
         catch (error)
         {
             if (this.isUnauthorizedError(error))
             {
-                this.context.setAuthInfo(EmptyAuthResult);
+                this.context.authInfo = EmptyAuthResult;
                 this.syncAuthStateFromContext();
                 return;
             }
@@ -172,7 +172,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
     private syncAuthStateFromContext(): void
     {
-        const authInfo = this.context.getAuthInfo();
+        const authInfo = this.context.authInfo;
         this.setState({ userEmail: authInfo.email, showLoginLink: authInfo.email === "" });
     }
 

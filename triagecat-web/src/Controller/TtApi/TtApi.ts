@@ -3,11 +3,13 @@ import { IAppContext } from "../AppContext";
 import { TtApiBase } from "./TtApiBase";
 import { Auth } from "./Auth";
 import { Assets } from "./Assets";
+import { Users } from "./Users";
 
 export class TtApi extends TtApiBase  
 {
     Auth: Auth;
     Assets: Assets;
+    Users: Users;
 
     constructor(sApiRoot: string, appContext: IAppContext)
     {
@@ -16,6 +18,7 @@ export class TtApi extends TtApiBase
         super(apiInterop, appContext);
         this.Auth = new Auth(apiInterop, appContext);
         this.Assets = new Assets(apiInterop, appContext);
+        this.Users = new Users(apiInterop, appContext);
     }
 
     /*----------------------------------------------------------------------------

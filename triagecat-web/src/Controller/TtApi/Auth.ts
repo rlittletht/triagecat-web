@@ -66,4 +66,5 @@ export class Auth extends TtApiBase
 
         return results;
     }
+
 }
