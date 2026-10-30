@@ -6,6 +6,16 @@ import { MessageTypes } from "../AppContextMessages";
 
 export class Assets extends TtApiBase
 {
+    private NormalizeAsset(asset: Asset): Asset
+    {
+        const priorityValue = Number((asset as any).priority);
+
+        return {
+            ...asset,
+            priority: Number.isFinite(priorityValue) ? priorityValue : 0
+        };
+    }
+
     constructor(apiInterop: WebApiInterop, AppContext: IAppContext)
     {
         super(apiInterop, AppContext);
@@ -23,7 +33,7 @@ export class Assets extends TtApiBase
                 "api/assets/GetAllAssets",
                 []);
 
-            return results;
+            return results.map(asset => this.NormalizeAsset(asset));
         }
         catch (e)
         {

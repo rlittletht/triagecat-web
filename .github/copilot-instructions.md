@@ -26,6 +26,7 @@ TriageCat is a photo-triage application consisting of:
 - Target .NET 10.
 - Use Azure Functions isolated worker, without ASP.NET Core integration.
 - Follow existing HTTP endpoint and authentication patterns.
+- Keep WebApiInterop generic; perform response type conversions in specific TtApi API classes on an API-by-API basis.
 
 ## Image grid
 
