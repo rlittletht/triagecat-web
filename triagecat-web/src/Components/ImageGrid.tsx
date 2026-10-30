@@ -5,6 +5,7 @@ import
     Button,
     Dropdown,
     Option,
+    Slider,
     Spinner,
     Text
 } from "@fluentui/react-components";
@@ -32,6 +33,7 @@ interface State
 }
 
 const GAP = 10;
+const TILE_SIZE_STOPS = [100, 140, 160, 200, 240, 300, 480];
 
 export interface ImageGridProps
 {
@@ -189,6 +191,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     private renderToolbar(totalPages: number): React.ReactNode
     {
         const { page, pageSize, tileSize, visibleRows, userEmail, showLoginLink } = this.state;
+        const tileSizeIndex = Math.max(0, TILE_SIZE_STOPS.indexOf(tileSize));
+
         return (
             <div className="triage-toolbar">
                 <div className="triage-navigation">
@@ -201,10 +205,17 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                 </div>
                 <div className="triage-options">
                     <Text>Tile size</Text>
-                    <Dropdown value={`${tileSize}px`} selectedOptions={[String(tileSize)]}
-                              onOptionSelect={(_, data) => this.setState({ tileSize: Number(data.optionValue) })}>
-                        {[100, 140, 160, 200, 240, 300, 480].map(n => <Option key={n} value={String(n)} text={`${n}px`}>{n}px</Option>)}
-                    </Dropdown>
+                    <div style={{ minWidth: "180px" }}>
+                        <Slider
+                            min={0}
+                            max={TILE_SIZE_STOPS.length - 1}
+                            step={1}
+                            value={tileSizeIndex}
+                            onChange={(_, data) => this.setState({ tileSize: TILE_SIZE_STOPS[data.value] })}
+                            aria-label="Tile size"
+                        />
+                        <Text>{tileSize}px</Text>
+                    </div>
                     <Text>Visible rows</Text>
                     <Dropdown value={String(visibleRows)} selectedOptions={[String(visibleRows)]}
                               onOptionSelect={(_, data) => this.setState({ visibleRows: Number(data.optionValue) })}>
