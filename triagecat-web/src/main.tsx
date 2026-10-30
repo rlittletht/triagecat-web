@@ -8,10 +8,11 @@ import { FluentProvider } from '@fluentui/react-components'
 import { AppContext, TheAppContext } from "./Controller/AppContext";
 import { TtApi } from "./Controller/TtApi/TtApi";
 import { ImageGrid } from "./Components/ImageGrid";
+import { s_staticConfig } from "./StaticConfig";
 
 const appContext: AppContext = new AppContext();
 
-appContext.m_trApi = new TtApi("http://localhost:7209", appContext);
+appContext.m_trApi = new TtApi(s_staticConfig.serviceRoot, appContext);
 
 
 createRoot(document.getElementById('root')!).render(
