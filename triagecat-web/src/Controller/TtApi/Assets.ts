@@ -32,4 +32,35 @@ export class Assets extends TtApiBase
 
         return []; 
     }
+
+    /*----------------------------------------------------------------------------
+        %%Function: UpdateAsset
+        %%Qualified: Assets.UpdateAsset
+   ----------------------------------------------------------------------------*/
+    async UpdateAsset(baseAsset: Asset, updatedAsset: Asset): Promise<number>
+    {
+        if (updatedAsset.assetId === "")
+            updatedAsset.assetId = baseAsset.assetId;
+
+        if (baseAsset.assetId !== updatedAsset.assetId)
+            throw new Error("Asset IDs do not match in update");
+
+        try
+        {
+            const results = await this.ApiInterop.FetchPost<number>(
+                "api/assets/UpdateAsset",
+                {
+                    baseAsset: baseAsset,
+                    updatedAsset: updatedAsset
+                });
+
+            return results;
+        }
+        catch (e)
+        {
+            this.AppContext.Messages.error(["Error fetching all assets", `${e}`], MessageTypes.MessageBar);
+        }
+
+        return 0;
+    }
 }

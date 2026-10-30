@@ -115,16 +115,17 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         }
     }
 
-    private updateImage(id: string, patch: Partial<Asset>): void
+    private updateAsset(baseAsset: Asset, updatedAsset: Asset): void
     {
+        if (baseAsset.assetId !== updatedAsset.assetId)
+            throw new Error("Asset IDs do not match in update");
+
         this.setState(
             state => ({
-                images: state.images.map(image => image.assetId === id ? { ...image, ...patch } : image)
+                images: state.images.map(image => image.assetId === updatedAsset.assetId ? updatedAsset : image)
             }));
 
-        // call service to update image metadata here
-        //        if (this.props.updateUrl)
-        //            void this.persistUpdate(id, patch);
+        void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
     }
 
     //private async persistUpdate(id: string, patch: Partial<Asset>): Promise<void>
@@ -253,7 +254,14 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                                             key={image.assetId}
                                             image={image}
                                             tilesize={tileSize}
-                                            onRatingChanged={(id, priority) => this.updateImage(id, { priority })}
+                                            onRatingChanged={(id, priority) =>
+                                            {
+                                                const baseAsset = this.state.images.find(image => image.assetId === id);
+                                                if (!baseAsset)
+                                                    return;
+
+                                                this.updateAsset(baseAsset, { ...baseAsset, priority });
+                                            }}
                                             onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
                                             onImageClicked={this.props.onImageClicked}/>
                                             ))
@@ -268,7 +276,11 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     onSave={() =>
                     {
                         if (editingId !== undefined)
-                            this.updateImage(editingId, { notes: draftNotes });
+                        {
+                            const baseAsset = this.state.images.find(image => image.assetId === editingId);
+                            if (baseAsset)
+                                this.updateAsset(baseAsset, { ...baseAsset, notes: draftNotes });
+                        }
                         this.setState({ editingId: undefined });
                     }}/>
             </div>
