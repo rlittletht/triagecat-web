@@ -20,7 +20,7 @@ createRoot(document.getElementById('root')!).render(
         <FluentProvider theme={rexBlueThemeLight} style={{ minHeight: "100vh" }}>
             <TheAppContext.Provider value={appContext}>
                 <ToastProvider>
-                    <ImageGrid initialTileSize={160}
+                    <ImageGrid initialTileSize={s_staticConfig.defaultTileSize}
                                initialVisibleRows={4}
                                initialPageSize={100}/>
                 </ToastProvider>

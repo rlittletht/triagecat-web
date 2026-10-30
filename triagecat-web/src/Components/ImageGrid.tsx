@@ -10,6 +10,7 @@ import
 
 import { Asset } from "../Model/Asset";
 import { EmptyAuthResult } from "../Model/AuthResult";
+import { s_staticConfig } from "../StaticConfig";
 import { AuthInfo } from "./AuthInfo";
 import { GridSettings } from "./GridSettings";
 import { ImageNotesDialog } from "./ImageNotesDialog";
@@ -32,7 +33,6 @@ interface State
 }
 
 const GAP = 10;
-const TILE_SIZE_STOPS = [100, 140, 160, 200, 240, 300, 480];
 
 export interface ImageGridProps
 {
@@ -60,7 +60,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             showLoginLink: false,
             page: 1,
             pageSize: props.initialPageSize ?? 100,
-            tileSize: props.initialTileSize ?? 160,
+            tileSize: props.initialTileSize ?? s_staticConfig.defaultTileSize,
             visibleRows: props.initialVisibleRows ?? 4,
             loading: true,
             draftNotes: ""
@@ -191,7 +191,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     private renderToolbar(totalPages: number): React.ReactNode
     {
         const { page, pageSize, tileSize, userEmail, showLoginLink } = this.state;
-        const tileSizeIndex = Math.max(0, TILE_SIZE_STOPS.indexOf(tileSize));
+        const tileSizes = s_staticConfig.availableTileSizes;
+        const tileSizeIndex = Math.max(0, tileSizes.indexOf(tileSize));
 
         return (
             <div className="triage-toolbar">
@@ -208,10 +209,10 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     <div style={{ minWidth: "180px" }}>
                         <Slider
                             min={0}
-                            max={TILE_SIZE_STOPS.length - 1}
+                            max={tileSizes.length - 1}
                             step={1}
                             value={tileSizeIndex}
-                            onChange={(_, data) => this.setState({ tileSize: TILE_SIZE_STOPS[data.value] })}
+                            onChange={(_, data) => this.setState({ tileSize: tileSizes[data.value] })}
                             aria-label="Tile size"
                         />
                         <Text>{tileSize}px</Text>

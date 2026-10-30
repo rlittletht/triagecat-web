@@ -8,6 +8,8 @@ export interface StaticConfig
     cdnRoot: string;
     serviceRoot: string;
     perfTimers: boolean;
+    availableTileSizes: number[];
+    defaultTileSize: number;
 }
 
 const isLocalHost = window.location.host.indexOf('localhost') > -1;
@@ -21,4 +23,6 @@ export const s_staticConfig: StaticConfig =
     cdnRoot: isLocalHost ? "https://localhost:55181" : "https://triagecatstg.z22.web.core.windows.net/",
     serviceRoot: isLocalHost ? "http://localhost:7209" : "https://triagecat-api-a2f7gffwebeyb8hv.westus3-01.azurewebsites.net",
     perfTimers: isLocalHost,
+    availableTileSizes: [100, 140, 160, 200, 240, 300, 480],
+    defaultTileSize: 160,
 }

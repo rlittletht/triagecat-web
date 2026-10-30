@@ -9,6 +9,7 @@ TriageCat is a photo-triage application consisting of:
 - C# Azure Functions using the .NET 10 isolated worker.
 - Azure SQL database.
 - Azure Blob Storage for images and thumbnails.
+- Keep WebApiInterop generic; perform response type conversions in specific TtApi API classes on an API-by-API basis.
 
 ## React conventions
 
@@ -18,15 +19,6 @@ TriageCat is a photo-triage application consisting of:
 - When hooks are unavoidable, use the project's `withUseHooks` higher-order component to inject their results as props.
 - Use Fluent UI v9 components rather than Fluent UI v8.
 - Use TypeScript interfaces for component props and state.
-
-## C# conventions
-
-- Use PascalCase for C# types, properties, methods, and other applicable members.
-- Exception: JSON wire types in `Types/Wire/` preserve camelCase member names.
-- Target .NET 10.
-- Use Azure Functions isolated worker, without ASP.NET Core integration.
-- Follow existing HTTP endpoint and authentication patterns.
-- Keep WebApiInterop generic; perform response type conversions in specific TtApi API classes on an API-by-API basis.
 
 ## Image grid
 
