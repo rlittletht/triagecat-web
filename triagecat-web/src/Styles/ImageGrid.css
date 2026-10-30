@@ -26,6 +26,12 @@
     gap: 12px;
 }
 
+.triage-auth-info
+{
+    display: flex;
+    align-items: center;
+}
+
 .triage-scroll-area
 {
     flex: 1;

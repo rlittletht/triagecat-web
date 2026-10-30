@@ -10,6 +10,7 @@ import
 } from "@fluentui/react-components";
 
 import { Asset } from "../Model/Asset";
+import { AuthInfo } from "./AuthInfo";
 import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
 import "../Styles/ImageGrid.css";
@@ -17,6 +18,8 @@ import "../Styles/ImageGrid.css";
 interface State
 {
     images: Asset[];
+    userEmail?: string;
+    showLoginLink: boolean;
     page: number;
     pageSize: number;
     tileSize: number;
@@ -52,6 +55,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         super(props);
         this.state = {
             images: [],
+            showLoginLink: false,
             page: 1,
             pageSize: props.initialPageSize ?? 100,
             tileSize: props.initialTileSize ?? 160,
@@ -68,6 +72,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     componentDidMount(): void
     {
         void this.loadManifest();
+        void this.loadCurrentUser();
     }
 
     /*----------------------------------------------------------------------------
@@ -141,15 +146,43 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     //    }
     //}
 
+    private async loadCurrentUser(): Promise<void>
+    {
+        try
+        {
+            const authResult = await this.context.WebApi.Auth.GetAuthInfo();
+            this.setState({ userEmail: authResult.email, showLoginLink: authResult.email === "" });
+        }
+        catch (error)
+        {
+            if (this.isUnauthorizedError(error))
+            {
+                this.setState({ userEmail: undefined, showLoginLink: true });
+                return;
+            }
+
+            this.context.logError(`Failed to retrieve current user info: ${String(error)}`);
+        }
+    }
+
+    private isUnauthorizedError(error: unknown): boolean
+    {
+        const message = String(error).toLowerCase();
+        return message.includes("401") || message.includes("unauthorized");
+    }
+
     private renderToolbar(totalPages: number): React.ReactNode
     {
-        const { page, pageSize, tileSize, visibleRows } = this.state;
+        const { page, pageSize, tileSize, visibleRows, userEmail, showLoginLink } = this.state;
         return (
             <div className="triage-toolbar">
                 <div className="triage-navigation">
                     <Button disabled={page === 1} onClick={() => this.setState({ page: page - 1 })}>Previous</Button>
                     <Text>Page {page} of {totalPages}</Text>
                     <Button disabled={page >= totalPages} onClick={() => this.setState({ page: page + 1 })}>Next</Button>
+                </div>
+                <div className="triage-auth-info">
+                    <AuthInfo userEmail={userEmail} showLoginLink={showLoginLink}/>
                 </div>
                 <div className="triage-options">
                     <Text>Tile size</Text>
