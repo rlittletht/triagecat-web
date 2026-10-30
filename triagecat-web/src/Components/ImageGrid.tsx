@@ -21,7 +21,6 @@ interface State
 {
     images: Asset[];
     userEmail?: string;
-    showLoginLink: boolean;
     page: number;
     pageSize: number;
     tileSize: number;
@@ -57,7 +56,6 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         super(props);
         this.state = {
             images: [],
-            showLoginLink: false,
             page: 1,
             pageSize: props.initialPageSize ?? 100,
             tileSize: props.initialTileSize ?? s_staticConfig.defaultTileSize,
@@ -128,6 +126,22 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
     }
 
+    private updateUserPreferences(updatedPreferences: { visibleRows?: number; imagesPerPage?: number }): void
+    {
+        const basePreferences = this.context.userPreferences;
+        const mergedPreferences = {
+            ...basePreferences,
+            ...updatedPreferences
+        };
+
+        this.context.userPreferences = mergedPreferences;
+
+        if (!this.context.isAuthenticated)
+            return;
+
+        void this.context.WebApi.Users.UpdateUserPreferences(basePreferences, mergedPreferences);
+    }
+
     //private async persistUpdate(id: string, patch: Partial<Asset>): Promise<void>
     //{
     //    try
@@ -173,12 +187,20 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     private syncAuthStateFromContext(): void
     {
         const authInfo = this.context.authInfo;
-        this.setState({ userEmail: authInfo.email, showLoginLink: authInfo.email === "" });
+        this.setState({ userEmail: authInfo.email === "" ? undefined : authInfo.email });
     }
 
     private async onAuthChanged(): Promise<void>
     {
         this.syncAuthStateFromContext();
+        const { visibleRows, imagesPerPage } = this.context.userPreferences;
+
+        this.setState({
+            visibleRows: visibleRows > 0 ? visibleRows : this.state.visibleRows,
+            pageSize: imagesPerPage > 0 ? imagesPerPage : this.state.pageSize,
+            page: 1
+        });
+
         await this.loadManifest();
     }
 
@@ -190,7 +212,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
     private renderToolbar(totalPages: number): React.ReactNode
     {
-        const { page, pageSize, tileSize, userEmail, showLoginLink } = this.state;
+        const { page, pageSize, tileSize, userEmail } = this.state;
         const tileSizes = s_staticConfig.availableTileSizes;
         const tileSizeIndex = Math.max(0, tileSizes.indexOf(tileSize));
 
@@ -202,7 +224,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     <Button disabled={page >= totalPages} onClick={() => this.setState({ page: page + 1 })}>Next</Button>
                 </div>
                 <div className="triage-auth-info">
-                    <AuthInfo userEmail={userEmail} showLoginLink={showLoginLink} onAuthChanged={() => void this.onAuthChanged()}/>
+                    <AuthInfo userEmail={userEmail} onAuthChanged={() => void this.onAuthChanged()}/>
                 </div>
                 <div className="triage-options">
                     <Text>Tile size</Text>
@@ -220,8 +242,16 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     <GridSettings
                         visibleRows={this.state.visibleRows}
                         pageSize={pageSize}
-                        onVisibleRowsChanged={visibleRows => this.setState({ visibleRows })}
-                        onPageSizeChanged={pageSizeNew => this.setState({ pageSize: pageSizeNew, page: 1 })}
+                        onVisibleRowsChanged={visibleRows =>
+                        {
+                            this.setState({ visibleRows });
+                            this.updateUserPreferences({ visibleRows });
+                        }}
+                        onPageSizeChanged={pageSizeNew =>
+                        {
+                            this.setState({ pageSize: pageSizeNew, page: 1 });
+                            this.updateUserPreferences({ imagesPerPage: pageSizeNew });
+                        }}
                     />
                 </div>
             </div>

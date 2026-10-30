@@ -1,11 +1,11 @@
 import * as React from "react";
 import { Text } from "@fluentui/react-components";
 import { Login } from "./Login";
+import { Logout } from "./Logout";
 
 export interface AuthInfoProps
 {
     userEmail?: string;
-    showLoginLink: boolean;
     onAuthChanged?: () => void;
 }
 
@@ -16,14 +16,16 @@ export class AuthInfo extends React.Component<AuthInfoProps>
 {
     render(): React.ReactNode
     {
-        const { userEmail, showLoginLink, onAuthChanged } = this.props;
+        const { userEmail, onAuthChanged } = this.props;
 
-        if (userEmail !== undefined && userEmail !== "")
-            return <Text>{userEmail}</Text>;
-
-        if (showLoginLink)
+        if (userEmail === undefined)
             return <Login onLoggedIn={onAuthChanged}/>;
 
-        return null;
+        return (
+            <>
+                <Text>{userEmail}</Text>
+                <Logout onLoggedOut={onAuthChanged}/>
+            </>
+        );
     }
 }

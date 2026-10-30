@@ -14,11 +14,14 @@ export class Auth extends TtApiBase
         %%Function: Logout
         %%Qualified: Auth.Logout
     ----------------------------------------------------------------------------*/
+    async LogoutUser(): Promise<void>
+    {
+        await this.ApiInterop.Fetch("api/auth/Logout", []);
+    }
+
     async Logout()
     {
-        const results = await this.ApiInterop.Fetch("api/auth/Logout", []);
-
-        return results;
+        await this.LogoutUser();
     }
 
     /*----------------------------------------------------------------------------
