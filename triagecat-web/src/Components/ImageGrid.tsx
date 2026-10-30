@@ -3,8 +3,6 @@ import { IAppContext, TheAppContext } from "../Controller/AppContext";
 import
 {
     Button,
-    Dropdown,
-    Option,
     Slider,
     Spinner,
     Text
@@ -13,6 +11,7 @@ import
 import { Asset } from "../Model/Asset";
 import { EmptyAuthResult } from "../Model/AuthResult";
 import { AuthInfo } from "./AuthInfo";
+import { GridSettings } from "./GridSettings";
 import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
 import "../Styles/ImageGrid.css";
@@ -190,7 +189,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
     private renderToolbar(totalPages: number): React.ReactNode
     {
-        const { page, pageSize, tileSize, visibleRows, userEmail, showLoginLink } = this.state;
+        const { page, pageSize, tileSize, userEmail, showLoginLink } = this.state;
         const tileSizeIndex = Math.max(0, TILE_SIZE_STOPS.indexOf(tileSize));
 
         return (
@@ -216,16 +215,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                         />
                         <Text>{tileSize}px</Text>
                     </div>
-                    <Text>Visible rows</Text>
-                    <Dropdown value={String(visibleRows)} selectedOptions={[String(visibleRows)]}
-                              onOptionSelect={(_, data) => this.setState({ visibleRows: Number(data.optionValue) })}>
-                        {[2, 3, 4, 5, 6, 8].map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
-                    </Dropdown>
-                    <Text>Images/page</Text>
-                    <Dropdown value={String(pageSize)} selectedOptions={[String(pageSize)]}
-                              onOptionSelect={(_, data) => this.setState({ pageSize: Number(data.optionValue), page: 1 })}>
-                        {[50, 100, 200, 500].map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
-                    </Dropdown>
+                    <GridSettings
+                        visibleRows={this.state.visibleRows}
+                        pageSize={pageSize}
+                        onVisibleRowsChanged={visibleRows => this.setState({ visibleRows })}
+                        onPageSizeChanged={pageSizeNew => this.setState({ pageSize: pageSizeNew, page: 1 })}
+                    />
                 </div>
             </div>
         );
