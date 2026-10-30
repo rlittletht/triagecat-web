@@ -71,6 +71,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     ----------------------------------------------------------------------------*/
     componentDidMount(): void
     {
+        this.applyTileSizePreference(this.context.userPreferences.tileSize);
         void this.loadManifest();
         void this.loadCurrentUser();
     }
@@ -169,6 +170,14 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         {
             const authResult = await this.context.WebApi.Auth.GetAuthInfo();
             this.context.authInfo = authResult;
+
+            if (authResult.userId !== "")
+            {
+                const preferences = await this.context.WebApi.Users.GetUserPreferences(authResult.userId);
+                this.context.userPreferences = preferences;
+                this.applyTileSizePreference(preferences.tileSize);
+            }
+
             this.syncAuthStateFromContext();
         }
         catch (error)
@@ -182,6 +191,14 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
             this.context.logError(`Failed to retrieve current user info: ${String(error)}`);
         }
+    }
+
+    private applyTileSizePreference(tileSize: number): void
+    {
+        const tileSizes = s_staticConfig.availableTileSizes;
+
+        if (tileSize > 0 && tileSizes.includes(tileSize))
+            this.setState({ tileSize });
     }
 
     private syncAuthStateFromContext(): void
