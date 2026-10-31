@@ -16,12 +16,14 @@ import { AuthInfo } from "./AuthInfo";
 import { GridSettings } from "./GridSettings";
 import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
+import { ImageZoom } from "./ImageZoom";
 import "../Styles/ImageGrid.css";
 
 interface State
 {
     images: Asset[];
     userEmail?: string;
+    viewingImage?: Asset;
     page: number;
     pageSize: number;
     tileSize: number;
@@ -122,7 +124,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
         this.setState(
             state => ({
-                images: state.images.map(image => image.assetId === updatedAsset.assetId ? updatedAsset : image)
+                images: state.images.map(image => image.assetId === updatedAsset.assetId ? updatedAsset : image),
+                viewingImage: state.viewingImage?.assetId === updatedAsset.assetId ? updatedAsset : state.viewingImage
             }));
 
         void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
@@ -230,6 +233,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         return message.includes("401") || message.includes("unauthorized");
     }
 
+    private onImageTileClicked(image: Asset): void
+    {
+        this.setState({ viewingImage: image });
+        this.props.onImageClicked?.(image);
+    }
+
     private renderToolbar(totalPages: number): React.ReactNode
     {
         const { page, pageSize, tileSize, userEmail } = this.state;
@@ -288,9 +297,10 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
     render(): React.ReactNode
     {
-        const { images, page, pageSize, tileSize, visibleRows, loading, error, editingId, draftNotes } = this.state;
+        const { images, page, pageSize, tileSize, visibleRows, loading, error, editingId, draftNotes, viewingImage } = this.state;
         const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
         const visibleImages = images.slice((page - 1) * pageSize, page * pageSize);
+        const viewingIndex = viewingImage ? visibleImages.findIndex(image => image.assetId === viewingImage.assetId) : -1;
         const viewportHeight = visibleRows * tileSize + (visibleRows - 1) * GAP;
         return (
             <div className="triage-container">
@@ -322,11 +332,36 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                                                 this.updateAsset(baseAsset, { ...baseAsset, priority });
                                             }}
                                             onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
-                                            onImageClicked={this.props.onImageClicked}/>
+                                            onImageClicked={selectedImage => this.onImageTileClicked(selectedImage)}/>
                                             ))
                                 }
                              </div>}
                 </div>
+                <ImageZoom
+                    image={viewingImage}
+                    onDismiss={() => this.setState({ viewingImage: undefined })}
+                    canGoPrevious={viewingIndex > 0}
+                    canGoNext={viewingIndex >= 0 && viewingIndex < visibleImages.length - 1}
+                    onPrevious={() =>
+                    {
+                        if (viewingIndex > 0)
+                            this.setState({ viewingImage: visibleImages[viewingIndex - 1] });
+                    }}
+                    onNext={() =>
+                    {
+                        if (viewingIndex >= 0 && viewingIndex < visibleImages.length - 1)
+                            this.setState({ viewingImage: visibleImages[viewingIndex + 1] });
+                    }}
+                    onPriorityChanged={(id, priority) =>
+                    {
+                        const baseAsset = this.state.images.find(image => image.assetId === id);
+                        if (!baseAsset)
+                            return;
+
+                        this.updateAsset(baseAsset, { ...baseAsset, priority });
+                    }}
+                    onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
+                />
                 <ImageNotesDialog
                     open={editingId !== undefined}
                     notes={draftNotes}
