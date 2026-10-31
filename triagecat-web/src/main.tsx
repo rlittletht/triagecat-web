@@ -21,7 +21,6 @@ createRoot(document.getElementById('root')!).render(
             <TheAppContext.Provider value={appContext}>
                 <ToastProvider>
                     <ImageGrid initialTileSize={s_staticConfig.defaultTileSize}
-                               initialVisibleRows={4}
                                initialPageSize={100}/>
                 </ToastProvider>
             </TheAppContext.Provider>

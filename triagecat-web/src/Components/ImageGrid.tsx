@@ -29,8 +29,6 @@ interface State
     draftNotes: string;
 }
 
-const GAP = 10;
-
 export interface ImageGridProps
 {
     initialTileSize?: number;

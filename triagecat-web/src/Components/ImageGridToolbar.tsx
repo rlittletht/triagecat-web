@@ -15,7 +15,6 @@ export interface ImageGridToolbarProps
     totalPages: number;
     pageSize: number;
     tileSize: number;
-    visibleRows: number;
     userEmail?: string;
     showAddAssets: boolean;
     tileSizes: number[];
@@ -24,7 +23,6 @@ export interface ImageGridToolbarProps
     onAuthChanged: () => void;
     onAssetsAdded: () => void;
     onTileSizeChanged: (tileSize: number) => void;
-    onVisibleRowsChanged: (visibleRows: number) => void;
     onPageSizeChanged: (pageSize: number) => void;
 }
 
@@ -41,7 +39,6 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
             totalPages,
             pageSize,
             tileSize,
-            visibleRows,
             userEmail,
             showAddAssets,
             tileSizes,
@@ -50,7 +47,6 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
             onAuthChanged,
             onAssetsAdded,
             onTileSizeChanged,
-            onVisibleRowsChanged,
             onPageSizeChanged
         } = this.props;
 
@@ -83,9 +79,7 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
                         <Text>{tileSize}px</Text>
                     </div>
                     <GridSettings
-                        visibleRows={visibleRows}
                         pageSize={pageSize}
-                        onVisibleRowsChanged={onVisibleRowsChanged}
                         onPageSizeChanged={onPageSizeChanged}
                     />
                 </div>

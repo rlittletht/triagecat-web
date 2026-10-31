@@ -41,7 +41,7 @@ export class GridSettings extends React.Component<GridSettingsProps, GridSetting
 
     render(): React.ReactNode
     {
-        const { visibleRows, pageSize, onVisibleRowsChanged, onPageSizeChanged } = this.props;
+        const { pageSize, onPageSizeChanged } = this.props;
         const { open } = this.state;
 
         return (
