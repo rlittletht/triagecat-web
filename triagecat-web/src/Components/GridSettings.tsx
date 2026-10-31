@@ -17,9 +17,7 @@ import { s_staticConfig } from "../StaticConfig";
 
 export interface GridSettingsProps
 {
-    visibleRows: number;
     pageSize: number;
-    onVisibleRowsChanged: (visibleRows: number) => void;
     onPageSizeChanged: (pageSize: number) => void;
 }
 
@@ -60,13 +58,6 @@ export class GridSettings extends React.Component<GridSettingsProps, GridSetting
                             <DialogTitle>Grid settings</DialogTitle>
                             <DialogContent>
                                 <div style={{ display: "grid", gap: "12px" }}>
-                                    <div>
-                                        <Text>Visible rows</Text>
-                                        <Dropdown value={String(visibleRows)} selectedOptions={[String(visibleRows)]}
-                                                  onOptionSelect={(_, data) => onVisibleRowsChanged(Number(data.optionValue))}>
-                                            {[2, 3, 4, 5, 6, 8].map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
-                                        </Dropdown>
-                                    </div>
                                     <div>
                                         <Text>Images/page</Text>
                                         <Dropdown value={String(pageSize)} selectedOptions={[String(pageSize)]}

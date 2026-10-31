@@ -23,7 +23,6 @@ interface State
     page: number;
     pageSize: number;
     tileSize: number;
-    visibleRows: number;
     loading: boolean;
     error?: string;
     editingId?: string;
@@ -35,7 +34,6 @@ const GAP = 10;
 export interface ImageGridProps
 {
     initialTileSize?: number;
-    initialVisibleRows?: number;
     initialPageSize?: number;
     onImageClicked?: (image: Asset) => void;
 }
@@ -60,7 +58,6 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             page: 1,
             pageSize: props.initialPageSize ?? 100,
             tileSize: props.initialTileSize ?? s_staticConfig.defaultTileSize,
-            visibleRows: props.initialVisibleRows ?? 4,
             loading: true,
             draftNotes: ""
         };
@@ -135,7 +132,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
     }
 
-    private updateUserPreferences(updatedPreferences: { visibleRows?: number; imagesPerPage?: number; tileSize?: number }): void
+    private updateUserPreferences(updatedPreferences: { imagesPerPage?: number; tileSize?: number }): void
     {
         const basePreferences = this.context.userPreferences;
         const mergedPreferences = {
@@ -221,7 +218,6 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         const tileSizes = s_staticConfig.availableTileSizes;
 
         this.setState({
-            visibleRows: prefs.visibleRows > 0 ? prefs.visibleRows : this.state.visibleRows,
             pageSize: prefs.imagesPerPage > 0 ? prefs.imagesPerPage : this.state.pageSize,
             tileSize: prefs.tileSize > 0 && tileSizes.includes(prefs.tileSize) ? prefs.tileSize : this.state.tileSize,
             page: resetPage ? 1 : this.state.page
@@ -231,7 +227,6 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     private async onAuthChanged(): Promise<void>
     {
         this.syncAuthStateFromContext();
-        const { visibleRows, imagesPerPage, tileSize } = this.context.userPreferences;
 
         this.updateStateFromUserPreferences(this.context.userPreferences, true);
 
@@ -252,11 +247,10 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
     render(): React.ReactNode
     {
-        const { images, page, pageSize, tileSize, visibleRows, loading, error, editingId, draftNotes, viewingImage } = this.state;
+        const { images, page, pageSize, tileSize, loading, error, editingId, draftNotes, viewingImage } = this.state;
         const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
         const visibleImages = images.slice((page - 1) * pageSize, page * pageSize);
         const viewingIndex = viewingImage ? visibleImages.findIndex(image => image.assetId === viewingImage.assetId) : -1;
-        const viewportHeight = visibleRows * tileSize + (visibleRows - 1) * GAP;
         return (
             <div className="triage-container">
                 <ImageGridToolbar
@@ -264,7 +258,6 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     totalPages={totalPages}
                     pageSize={pageSize}
                     tileSize={tileSize}
-                    visibleRows={visibleRows}
                     userEmail={this.state.userEmail}
                     showAddAssets={this.context.authInfo.showAddAssets}
                     tileSizes={s_staticConfig.availableTileSizes}
@@ -277,18 +270,13 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                         this.setState({ tileSize: updatedTileSize });
                         this.updateUserPreferences({ tileSize: updatedTileSize });
                     }}
-                    onVisibleRowsChanged={updatedVisibleRows =>
-                    {
-                        this.setState({ visibleRows: updatedVisibleRows });
-                        this.updateUserPreferences({ visibleRows: updatedVisibleRows });
-                    }}
                     onPageSizeChanged={updatedPageSize =>
                     {
                         this.setState({ pageSize: updatedPageSize, page: 1 });
                         this.updateUserPreferences({ imagesPerPage: updatedPageSize });
                     }}
                 />
-                <div ref={this.scrollAreaRef} className="triage-scroll-area" style={{ height: viewportHeight }}>
+                <div ref={this.scrollAreaRef} className="triage-scroll-area" >
                     {loading
                          ? <div className="triage-status">
                                <Spinner label="Loading image manifest..."/>
