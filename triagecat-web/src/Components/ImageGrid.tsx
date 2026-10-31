@@ -11,6 +11,7 @@ import
 import { Asset } from "../Model/Asset";
 import { EmptyAuthResult } from "../Model/AuthResult";
 import { s_staticConfig } from "../StaticConfig";
+import { AddAssets } from "./AddAssets";
 import { AuthInfo } from "./AuthInfo";
 import { GridSettings } from "./GridSettings";
 import { ImageNotesDialog } from "./ImageNotesDialog";
@@ -246,6 +247,9 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     <AuthInfo userEmail={userEmail} onAuthChanged={() => void this.onAuthChanged()}/>
                 </div>
                 <div className="triage-options">
+                    {this.context.authInfo.showAddAssets
+                        ? <AddAssets onAssetsAdded={() => void this.loadManifest()}/>
+                        : null}
                     <Text>Tile size</Text>
                     <div style={{ minWidth: "180px" }}>
                         <Slider

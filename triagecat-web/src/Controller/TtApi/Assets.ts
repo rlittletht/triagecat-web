@@ -3,6 +3,7 @@ import { IAppContext } from "../AppContext";
 import { WebApiInterop } from "../WebApiInterop";
 import { Asset } from "../../Model/Asset";
 import { MessageTypes } from "../AppContextMessages";
+import { AddAsset } from "../../Model/AddAsset";
 
 export class Assets extends TtApiBase
 {
@@ -40,7 +41,26 @@ export class Assets extends TtApiBase
             this.AppContext.Messages.error(["Error fetching all assets", `${e}`], MessageTypes.MessageBar);
         }
 
-        return []; 
+        return [];
+    }
+
+    async AddAssets(assets: AddAsset[]): Promise<number>
+    {
+        try
+        {
+            const results = await this.ApiInterop.FetchPost<number>(
+                "api/assets/AddAssets",
+                assets,
+                0);
+
+            return results;
+        }
+        catch (e)
+        {
+            this.AppContext.Messages.error(["Error adding assets", `${e}`], MessageTypes.MessageBar);
+        }
+
+        return 0;
     }
 
     /*----------------------------------------------------------------------------
