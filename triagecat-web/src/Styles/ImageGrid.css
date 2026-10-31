@@ -33,6 +33,13 @@
     gap: 12px;
 }
 
+.triage-options {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
 .triage-scroll-area
 {
     flex: 1;

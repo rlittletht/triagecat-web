@@ -8,8 +8,6 @@ import
 import { Asset } from "../Model/Asset";
 import { EmptyAuthResult } from "../Model/AuthResult";
 import { s_staticConfig } from "../StaticConfig";
-import { AddAssets } from "./AddAssets";
-import { GridSettings } from "./GridSettings";
 import { ImageGridToolbar } from "./ImageGridToolbar";
 import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
