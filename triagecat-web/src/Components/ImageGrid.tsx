@@ -48,10 +48,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     static contextType = TheAppContext;
 
     private controller?: AbortController;
+    private scrollAreaRef: React.RefObject<HTMLDivElement | null>;
 
     constructor(props: ImageGridProps)
     {
         super(props);
+        this.scrollAreaRef = React.createRef<HTMLDivElement>();
         this.state = {
             images: [],
             page: 1,
@@ -81,6 +83,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     componentWillUnmount(): void
     {
         this.controller?.abort();
+    }
+
+    componentDidUpdate(_: ImageGridProps, prevState: State): void
+    {
+        if (prevState.page !== this.state.page)
+            this.scrollAreaRef.current?.scrollTo({ top: 0, behavior: "auto" });
     }
 
     /*----------------------------------------------------------------------------
@@ -272,7 +280,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                         this.updateUserPreferences({ imagesPerPage: updatedPageSize });
                     }}
                 />
-                <div className="triage-scroll-area" style={{ height: viewportHeight }}>
+                <div ref={this.scrollAreaRef} className="triage-scroll-area" style={{ height: viewportHeight }}>
                     {loading
                          ? <div className="triage-status">
                                <Spinner label="Loading image manifest..."/>
