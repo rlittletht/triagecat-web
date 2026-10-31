@@ -10,6 +10,7 @@ export interface StaticConfig
     perfTimers: boolean;
     availableTileSizes: number[];
     defaultTileSize: number;
+    availablePageSizes: number[];
 }
 
 const isLocalHost = window.location.host.indexOf('localhost') > -1;
@@ -25,4 +26,5 @@ export const s_staticConfig: StaticConfig =
     perfTimers: isLocalHost,
     availableTileSizes: [100, 140, 160, 200, 240, 300, 480],
     defaultTileSize: 160,
+    availablePageSizes: [10, 25, 50, 100, 200, 400, 800]
 }

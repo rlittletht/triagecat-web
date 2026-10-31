@@ -13,6 +13,7 @@ import
     Text
 } from "@fluentui/react-components";
 import { SettingsRegular } from "@fluentui/react-icons";
+import { s_staticConfig } from "../StaticConfig";
 
 export interface GridSettingsProps
 {
@@ -70,7 +71,7 @@ export class GridSettings extends React.Component<GridSettingsProps, GridSetting
                                         <Text>Images/page</Text>
                                         <Dropdown value={String(pageSize)} selectedOptions={[String(pageSize)]}
                                                   onOptionSelect={(_, data) => onPageSizeChanged(Number(data.optionValue))}>
-                                            {[50, 100, 200, 500].map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
+                                            {s_staticConfig.availablePageSizes.map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
                                         </Dropdown>
                                     </div>
                                 </div>

@@ -13,6 +13,7 @@ import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
 import { ImageZoom } from "./ImageZoom";
 import "../Styles/ImageGrid.css";
+import { UserPreferences } from "../Model/UserPreferences";
 
 interface State
 {
@@ -181,8 +182,9 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             if (authResult.userId !== "")
             {
                 const preferences = await this.context.WebApi.Users.GetUserPreferences(authResult.userId);
+
                 this.context.userPreferences = preferences;
-                this.applyTileSizePreference(preferences.tileSize);
+                this.updateStateFromUserPreferences(this.context.userPreferences, true);
             }
 
             this.syncAuthStateFromContext();
@@ -214,18 +216,24 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         this.setState({ userEmail: authInfo.email === "" ? undefined : authInfo.email });
     }
 
+    updateStateFromUserPreferences(prefs: UserPreferences, resetPage: boolean)
+    {
+        const tileSizes = s_staticConfig.availableTileSizes;
+
+        this.setState({
+            visibleRows: prefs.visibleRows > 0 ? prefs.visibleRows : this.state.visibleRows,
+            pageSize: prefs.imagesPerPage > 0 ? prefs.imagesPerPage : this.state.pageSize,
+            tileSize: prefs.tileSize > 0 && tileSizes.includes(prefs.tileSize) ? prefs.tileSize : this.state.tileSize,
+            page: resetPage ? 1 : this.state.page
+        });
+    }
+
     private async onAuthChanged(): Promise<void>
     {
         this.syncAuthStateFromContext();
         const { visibleRows, imagesPerPage, tileSize } = this.context.userPreferences;
-        const tileSizes = s_staticConfig.availableTileSizes;
 
-        this.setState({
-            visibleRows: visibleRows > 0 ? visibleRows : this.state.visibleRows,
-            pageSize: imagesPerPage > 0 ? imagesPerPage : this.state.pageSize,
-            tileSize: tileSize > 0 && tileSizes.includes(tileSize) ? tileSize : this.state.tileSize,
-            page: 1
-        });
+        this.updateStateFromUserPreferences(this.context.userPreferences, true);
 
         await this.loadManifest();
     }
