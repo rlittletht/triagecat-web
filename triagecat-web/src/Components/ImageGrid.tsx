@@ -2,18 +2,15 @@ import * as React from "react";
 import { IAppContext, TheAppContext } from "../Controller/AppContext";
 import
 {
-    Button,
-    Slider,
     Spinner,
-    Text
 } from "@fluentui/react-components";
 
 import { Asset } from "../Model/Asset";
 import { EmptyAuthResult } from "../Model/AuthResult";
 import { s_staticConfig } from "../StaticConfig";
 import { AddAssets } from "./AddAssets";
-import { AuthInfo } from "./AuthInfo";
 import { GridSettings } from "./GridSettings";
+import { ImageGridToolbar } from "./ImageGridToolbar";
 import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
 import { ImageZoom } from "./ImageZoom";
@@ -239,62 +236,6 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         this.props.onImageClicked?.(image);
     }
 
-    private renderToolbar(totalPages: number): React.ReactNode
-    {
-        const { page, pageSize, tileSize, userEmail } = this.state;
-        const tileSizes = s_staticConfig.availableTileSizes;
-        const tileSizeIndex = Math.max(0, tileSizes.indexOf(tileSize));
-
-        return (
-            <div className="triage-toolbar">
-                <div className="triage-navigation">
-                    <Button disabled={page === 1} onClick={() => this.setState({ page: page - 1 })}>Previous</Button>
-                    <Text>Page {page} of {totalPages}</Text>
-                    <Button disabled={page >= totalPages} onClick={() => this.setState({ page: page + 1 })}>Next</Button>
-                </div>
-                <div className="triage-auth-info">
-                    <AuthInfo userEmail={userEmail} onAuthChanged={() => void this.onAuthChanged()}/>
-                </div>
-                <div className="triage-options">
-                    {this.context.authInfo.showAddAssets
-                        ? <AddAssets onAssetsAdded={() => void this.loadManifest()}/>
-                        : null}
-                    <Text>Tile size</Text>
-                    <div style={{ minWidth: "180px" }}>
-                        <Slider
-                            min={0}
-                            max={tileSizes.length - 1}
-                            step={1}
-                            value={tileSizeIndex}
-                            onChange={(_, data) =>
-                            {
-                                const updatedTileSize = tileSizes[data.value];
-                                this.setState({ tileSize: updatedTileSize });
-                                this.updateUserPreferences({ tileSize: updatedTileSize });
-                            }}
-                            aria-label="Tile size"
-                        />
-                        <Text>{tileSize}px</Text>
-                    </div>
-                    <GridSettings
-                        visibleRows={this.state.visibleRows}
-                        pageSize={pageSize}
-                        onVisibleRowsChanged={visibleRows =>
-                        {
-                            this.setState({ visibleRows });
-                            this.updateUserPreferences({ visibleRows });
-                        }}
-                        onPageSizeChanged={pageSizeNew =>
-                        {
-                            this.setState({ pageSize: pageSizeNew, page: 1 });
-                            this.updateUserPreferences({ imagesPerPage: pageSizeNew });
-                        }}
-                    />
-                </div>
-            </div>
-        );
-    }
-
     render(): React.ReactNode
     {
         const { images, page, pageSize, tileSize, visibleRows, loading, error, editingId, draftNotes, viewingImage } = this.state;
@@ -304,7 +245,35 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         const viewportHeight = visibleRows * tileSize + (visibleRows - 1) * GAP;
         return (
             <div className="triage-container">
-                {this.renderToolbar(totalPages)}
+                <ImageGridToolbar
+                    page={page}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    tileSize={tileSize}
+                    visibleRows={visibleRows}
+                    userEmail={this.state.userEmail}
+                    showAddAssets={this.context.authInfo.showAddAssets}
+                    tileSizes={s_staticConfig.availableTileSizes}
+                    onPreviousPage={() => this.setState({ page: page - 1 })}
+                    onNextPage={() => this.setState({ page: page + 1 })}
+                    onAuthChanged={() => void this.onAuthChanged()}
+                    onAssetsAdded={() => void this.loadManifest()}
+                    onTileSizeChanged={updatedTileSize =>
+                    {
+                        this.setState({ tileSize: updatedTileSize });
+                        this.updateUserPreferences({ tileSize: updatedTileSize });
+                    }}
+                    onVisibleRowsChanged={updatedVisibleRows =>
+                    {
+                        this.setState({ visibleRows: updatedVisibleRows });
+                        this.updateUserPreferences({ visibleRows: updatedVisibleRows });
+                    }}
+                    onPageSizeChanged={updatedPageSize =>
+                    {
+                        this.setState({ pageSize: updatedPageSize, page: 1 });
+                        this.updateUserPreferences({ imagesPerPage: updatedPageSize });
+                    }}
+                />
                 <div className="triage-scroll-area" style={{ height: viewportHeight }}>
                     {loading
                          ? <div className="triage-status">

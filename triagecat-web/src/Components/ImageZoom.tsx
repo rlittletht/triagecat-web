@@ -45,12 +45,13 @@ export class ImageZoom extends React.Component<ImageZoomProps>
                 >
                     <DialogBody className="triage-image-viewer-body">
                         <Button
-                            size="medium"
+                            size="small"
                             appearance="secondary"
                             className="triage-image-viewer-close"
                             aria-label="Close image viewer"
                             onClick={onDismiss}
-                        >×</Button>
+                            icon={<DismissRegular/>}
+                        />
                         <Button
                             appearance="secondary"
                             className="triage-image-viewer-previous"
