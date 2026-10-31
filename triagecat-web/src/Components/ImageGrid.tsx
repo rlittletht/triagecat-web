@@ -188,7 +188,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                 return;
             }
 
-            this.context.logError(`Failed to retrieve current user info: ${String(error)}`);
+            this.context.logError(`Failed to retrieve current user info: ${String(error)}`, 1000);
         }
     }
 
