@@ -2,6 +2,8 @@ import * as React from "react";
 import
 {
     Button,
+    Dropdown,
+    Option,
     Slider,
     Text
 } from "@fluentui/react-components";
@@ -15,6 +17,7 @@ export interface ImageGridToolbarProps
     totalPages: number;
     pageSize: number;
     tileSize: number;
+    triageFilter: "all" | "untriaged";
     userEmail?: string;
     showAddAssets: boolean;
     tileSizes: number[];
@@ -22,8 +25,10 @@ export interface ImageGridToolbarProps
     onNextPage: () => void;
     onAuthChanged: () => void;
     onAssetsAdded: () => void;
+    onRefresh: () => void;
     onTileSizeChanged: (tileSize: number) => void;
     onPageSizeChanged: (pageSize: number) => void;
+    onTriageFilterChanged: (filter: "all" | "untriaged") => void;
 }
 
 /*----------------------------------------------------------------------------
@@ -39,6 +44,7 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
             totalPages,
             pageSize,
             tileSize,
+            triageFilter,
             userEmail,
             showAddAssets,
             tileSizes,
@@ -46,8 +52,10 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
             onNextPage,
             onAuthChanged,
             onAssetsAdded,
+            onRefresh,
             onTileSizeChanged,
-            onPageSizeChanged
+            onPageSizeChanged,
+            onTriageFilterChanged
         } = this.props;
 
         const tileSizeIndex = Math.max(0, tileSizes.indexOf(tileSize));
@@ -58,14 +66,24 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
                     <Button disabled={page === 1} onClick={onPreviousPage}>Previous</Button>
                     <Text>Page {page} of {totalPages}</Text>
                     <Button disabled={page >= totalPages} onClick={onNextPage}>Next</Button>
+                    <Button onClick={onRefresh}>Refresh</Button>
                 </div>
                 <div className="triage-auth-info">
                     <AuthInfo userEmail={userEmail} onAuthChanged={onAuthChanged}/>
                 </div>
                 <div className="triage-options">
-                    {showAddAssets
-                        ? <AddAssets onAssetsAdded={onAssetsAdded}/>
-                        : null}
+                    <div>
+                        <Text>Show</Text>
+                        <Dropdown
+                            style={{minWidth: `25px`}}
+                            value={triageFilter === "all" ? "All items" : "Untriaged"}
+                            selectedOptions={[triageFilter]}
+                            onOptionSelect={(_, data) => onTriageFilterChanged((data.optionValue as "all" | "untriaged") ?? "all")}
+                            aria-label="Triage filter">
+                            <Option value="all" text="All items">All items</Option>
+                            <Option value="untriaged" text="Untriaged">Untriaged</Option>
+                        </Dropdown>
+                    </div>
                     <Text>Tile size</Text>
                     <div style={{ minWidth: "180px" }}>
                         <Slider
@@ -82,6 +100,9 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
                         pageSize={pageSize}
                         onPageSizeChanged={onPageSizeChanged}
                     />
+                    {showAddAssets
+                        ? <AddAssets onAssetsAdded={onAssetsAdded} />
+                        : null}
                 </div>
             </div>
         );

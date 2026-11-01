@@ -5,6 +5,7 @@ import { Asset } from "../../Model/Asset";
 import { MessageTypes } from "../AppContextMessages";
 import { AddAsset } from "../../Model/AddAsset";
 import { AssetEx } from "../../Model/AssetEx";
+import { UserAssetStatus } from "../../Model/UserAssetStatus";
 
 export class Assets extends TtApiBase
 {
@@ -119,6 +120,33 @@ export class Assets extends TtApiBase
         catch (e)
         {
             this.AppContext.Messages.error(["Error fetching all assets", `${e}`], MessageTypes.MessageBar);
+        }
+
+        return 0;
+    }
+
+    async UpdateUserAssetStatus(baseUserAssetStatus: UserAssetStatus, updatedUserAssetStatus: UserAssetStatus): Promise<number>
+    {
+        if (updatedUserAssetStatus.assetId === "")
+            updatedUserAssetStatus.assetId = baseUserAssetStatus.assetId;
+
+        if (baseUserAssetStatus.assetId !== updatedUserAssetStatus.assetId)
+            throw new Error("Asset IDs do not match in update");
+
+        try
+        {
+            const results = await this.ApiInterop.FetchPost<number>(
+                "api/assets/UpdateUserAssetStatus",
+                {
+                    baseUserAssetStatus: baseUserAssetStatus,
+                    updatedUserAssetStatus: updatedUserAssetStatus
+                });
+
+            return results;
+        }
+        catch (e)
+        {
+            this.AppContext.Messages.error(["Error updating user asset status", `${e}`], MessageTypes.MessageBar);
         }
 
         return 0;

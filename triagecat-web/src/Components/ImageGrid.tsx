@@ -14,10 +14,12 @@ import { ImageTile } from "./ImageTile";
 import { ImageZoom } from "./ImageZoom";
 import "../Styles/ImageGrid.css";
 import { UserPreferences } from "../Model/UserPreferences";
+import { UserAssetStatusFromUserIdAndAssetEx } from "../Model/UserAssetStatus";
 
 interface State
 {
     images: AssetEx[];
+    triageFilter: "all" | "untriaged";
     userEmail?: string;
     viewingImage?: AssetEx;
     page: number;
@@ -53,6 +55,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         this.scrollAreaRef = React.createRef<HTMLDivElement>();
         this.state = {
             images: [],
+            triageFilter: "all",
             page: 1,
             pageSize: props.initialPageSize ?? 100,
             tileSize: props.initialTileSize ?? s_staticConfig.defaultTileSize,
@@ -101,7 +104,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
         try
         {
-            const images = await this.context.WebApi.Assets.QueryAssets();
+            const triaged = this.state.triageFilter === "untriaged" ? false : undefined;
+            const images = await this.context.WebApi.Assets.QueryAssets(triaged);
 
             if (!Array.isArray(images))
                 throw new Error("Expected an array of images");
@@ -128,6 +132,26 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             }));
 
         void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
+    }
+
+    private updateUserAssetStatus(baseAsset: AssetEx, triaged: boolean): void
+    {
+        const userId = this.context.authInfo.userId;
+        if (userId === "")
+            return;
+
+        const updatedAsset = { ...baseAsset, triaged };
+
+        this.setState(
+            state => ({
+                images: state.images.map(image => image.assetId === updatedAsset.assetId ? updatedAsset : image),
+                viewingImage: state.viewingImage?.assetId === updatedAsset.assetId ? updatedAsset : state.viewingImage
+            }));
+
+        const baseUserAssetStatus = UserAssetStatusFromUserIdAndAssetEx(userId, baseAsset);
+        const updatedUserAssetStatus = UserAssetStatusFromUserIdAndAssetEx(userId, updatedAsset);
+
+        void this.context.WebApi.Assets.UpdateUserAssetStatus(baseUserAssetStatus, updatedUserAssetStatus);
     }
 
     private updateUserPreferences(updatedPreferences: { imagesPerPage?: number; tileSize?: number }): void
@@ -245,7 +269,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
     render(): React.ReactNode
     {
-        const { images, page, pageSize, tileSize, loading, error, editingId, draftNotes, viewingImage } = this.state;
+        const { images, triageFilter, page, pageSize, tileSize, loading, error, editingId, draftNotes, viewingImage } = this.state;
         const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
         const visibleImages = images.slice((page - 1) * pageSize, page * pageSize);
         const viewingIndex = viewingImage ? visibleImages.findIndex(image => image.assetId === viewingImage.assetId) : -1;
@@ -256,6 +280,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     totalPages={totalPages}
                     pageSize={pageSize}
                     tileSize={tileSize}
+                    triageFilter={triageFilter}
                     userEmail={this.state.userEmail}
                     showAddAssets={this.context.authInfo.showAddAssets}
                     tileSizes={s_staticConfig.availableTileSizes}
@@ -263,6 +288,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     onNextPage={() => this.setState({ page: page + 1 })}
                     onAuthChanged={() => void this.onAuthChanged()}
                     onAssetsAdded={() => void this.loadManifest()}
+                    onRefresh={() => void this.loadManifest()}
                     onTileSizeChanged={updatedTileSize =>
                     {
                         this.setState({ tileSize: updatedTileSize });
@@ -272,6 +298,13 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     {
                         this.setState({ pageSize: updatedPageSize, page: 1 });
                         this.updateUserPreferences({ imagesPerPage: updatedPageSize });
+                    }}
+                    onTriageFilterChanged={filter =>
+                    {
+                        this.setState({ triageFilter: filter, page: 1 }, () =>
+                        {
+                            void this.loadManifest();
+                        });
                     }}
                 />
                 <div ref={this.scrollAreaRef} className="triage-scroll-area" >
@@ -299,6 +332,14 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                                                     return;
 
                                                 this.updateAsset(baseAsset, { ...baseAsset, priority });
+                                            }}
+                                            onTriagedChanged={(id, triaged) =>
+                                            {
+                                                const baseAsset = this.state.images.find(image => image.assetId === id);
+                                                if (!baseAsset)
+                                                    return;
+
+                                                this.updateUserAssetStatus(baseAsset, triaged);
                                             }}
                                             onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
                                             onImageClicked={selectedImage => this.onImageTileClicked(selectedImage)}/>

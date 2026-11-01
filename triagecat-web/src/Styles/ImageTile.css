@@ -35,6 +35,16 @@
     color: white !important;
                      }
 
+.triage-tile-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.triage-triaged-button {
+    min-width: 0;
+}
+
 .triage-notes-indicator {
     position: absolute;
     top: 7px;
