@@ -4,6 +4,7 @@ import { WebApiInterop } from "../WebApiInterop";
 import { Asset } from "../../Model/Asset";
 import { MessageTypes } from "../AppContextMessages";
 import { AddAsset } from "../../Model/AddAsset";
+import { AssetEx } from "../../Model/AssetEx";
 
 export class Assets extends TtApiBase
 {
@@ -14,6 +15,14 @@ export class Assets extends TtApiBase
         return {
             ...asset,
             priority: Number.isFinite(priorityValue) ? priorityValue : 0
+        };
+    }
+
+    private NormalizeAssetEx(asset: AssetEx): AssetEx
+    {
+        return {
+            ...this.NormalizeAsset(asset),
+            triaged: asset.triaged ? true : false
         };
     }
 
@@ -35,6 +44,27 @@ export class Assets extends TtApiBase
                 []);
 
             return results.map(asset => this.NormalizeAsset(asset));
+        }
+        catch (e)
+        {
+            this.AppContext.Messages.error(["Error fetching all assets", `${e}`], MessageTypes.MessageBar);
+        }
+
+        return [];
+    }
+
+    async QueryAssets(triaged?: boolean, assetGroupName?: string): Promise<AssetEx[]>
+    {
+        try
+        {
+            const results = await this.ApiInterop.FetchPost<AssetEx[]>(
+                "api/assets/QueryAssets",
+                {
+                    ...WebApiInterop.OptionalParam("triaged", triaged),
+                    ...WebApiInterop.OptionalParam("assetGroupName", assetGroupName)
+                });
+
+            return results.map(asset => this.NormalizeAssetEx(asset));
         }
         catch (e)
         {

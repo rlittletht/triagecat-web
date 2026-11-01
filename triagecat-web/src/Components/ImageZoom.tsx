@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Asset } from "../Model/Asset";
+import { AssetEx } from "../Model/AssetEx";
 import { DismissRegular, FastForwardRegular, NoteRegular, RewindRegular } from "@fluentui/react-icons";
 import
 {
@@ -14,10 +14,10 @@ import { ImagePriority } from "./ImagePriority";
 
 export interface ImageZoomProps
 {
-    image?: Asset;
+    image?: AssetEx;
     onDismiss: () => void;
     onPriorityChanged: (id: string, priority: number) => void;
-    onNotesRequested: (image: Asset) => void;
+    onNotesRequested: (image: AssetEx) => void;
     canGoPrevious: boolean;
     canGoNext: boolean;
     onPrevious: () => void;

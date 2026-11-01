@@ -5,7 +5,7 @@ import
     Spinner,
 } from "@fluentui/react-components";
 
-import { Asset } from "../Model/Asset";
+import { AssetEx } from "../Model/AssetEx";
 import { EmptyAuthResult } from "../Model/AuthResult";
 import { s_staticConfig } from "../StaticConfig";
 import { ImageGridToolbar } from "./ImageGridToolbar";
@@ -17,9 +17,9 @@ import { UserPreferences } from "../Model/UserPreferences";
 
 interface State
 {
-    images: Asset[];
+    images: AssetEx[];
     userEmail?: string;
-    viewingImage?: Asset;
+    viewingImage?: AssetEx;
     page: number;
     pageSize: number;
     tileSize: number;
@@ -33,7 +33,7 @@ export interface ImageGridProps
 {
     initialTileSize?: number;
     initialPageSize?: number;
-    onImageClicked?: (image: Asset) => void;
+    onImageClicked?: (image: AssetEx) => void;
 }
 
 /*----------------------------------------------------------------------------
@@ -101,7 +101,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
         try
         {
-            const images = await this.context.WebApi.Assets.GetAllAssets();
+            const images = await this.context.WebApi.Assets.QueryAssets();
 
             if (!Array.isArray(images))
                 throw new Error("Expected an array of images");
@@ -116,7 +116,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         }
     }
 
-    private updateAsset(baseAsset: Asset, updatedAsset: Asset): void
+    private updateAsset(baseAsset: AssetEx, updatedAsset: AssetEx): void
     {
         if (baseAsset.assetId !== updatedAsset.assetId)
             throw new Error("Asset IDs do not match in update");
@@ -237,7 +237,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         return message.includes("401") || message.includes("unauthorized");
     }
 
-    private onImageTileClicked(image: Asset): void
+    private onImageTileClicked(image: AssetEx): void
     {
         this.setState({ viewingImage: image });
         this.props.onImageClicked?.(image);

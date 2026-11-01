@@ -1,18 +1,18 @@
 import * as React from "react";
 import { Button, Tooltip } from "@fluentui/react-components";
 import { NoteRegular } from "@fluentui/react-icons";
-import { Asset } from "../Model/Asset";
+import { AssetEx } from "../Model/AssetEx";
 import { ImagePriority } from "./ImagePriority";
 
 import "../Styles//ImageTile.css";
 
 interface ImageTileProps
 {
-    image: Asset;
+    image: AssetEx;
     tilesize: number;
     onRatingChanged: (id: string, rating: number) => void;
-    onNotesRequested: (image: Asset) => void;
-    onImageClicked?: (image: Asset) => void;
+    onNotesRequested: (image: AssetEx) => void;
+    onImageClicked?: (image: AssetEx) => void;
 }
 
 export class ImageTile extends React.PureComponent<ImageTileProps>
