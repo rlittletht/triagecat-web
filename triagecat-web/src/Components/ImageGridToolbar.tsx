@@ -7,7 +7,6 @@ import
     Slider,
     Text
 } from "@fluentui/react-components";
-import { AddAssets } from "./AddAssets";
 import { AuthInfo } from "./AuthInfo";
 import { GridSettings } from "./GridSettings";
 
@@ -99,11 +98,10 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
                     </div>
                     <GridSettings
                         pageSize={pageSize}
+                        showAddAssets={showAddAssets}
+                        onAssetsAdded={onAssetsAdded}
                         onPageSizeChanged={onPageSizeChanged}
                     />
-                    {showAddAssets
-                        ? <AddAssets onAssetsAdded={onAssetsAdded} />
-                        : null}
                 </div>
             </div>
         );

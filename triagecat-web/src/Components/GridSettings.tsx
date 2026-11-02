@@ -13,11 +13,15 @@ import
     Text
 } from "@fluentui/react-components";
 import { SettingsRegular } from "@fluentui/react-icons";
+import { AddAssets } from "./AddAssets";
+import { CreateAssetGroup } from "./CreateAssetGroup";
 import { s_staticConfig } from "../StaticConfig";
 
 export interface GridSettingsProps
 {
     pageSize: number;
+    showAddAssets: boolean;
+    onAssetsAdded: () => void;
     onPageSizeChanged: (pageSize: number) => void;
 }
 
@@ -41,7 +45,7 @@ export class GridSettings extends React.Component<GridSettingsProps, GridSetting
 
     render(): React.ReactNode
     {
-        const { pageSize, onPageSizeChanged } = this.props;
+        const { pageSize, showAddAssets, onAssetsAdded, onPageSizeChanged } = this.props;
         const { open } = this.state;
 
         return (
@@ -65,6 +69,18 @@ export class GridSettings extends React.Component<GridSettingsProps, GridSetting
                                             {s_staticConfig.availablePageSizes.map(n => <Option key={n} value={String(n)} text={String(n)}>{n}</Option>)}
                                         </Dropdown>
                                     </div>
+                                    {showAddAssets
+                                        ? <div>
+                                            <Text>Add assets</Text>
+                                            <AddAssets onAssetsAdded={onAssetsAdded}/>
+                                        </div>
+                                        : null}
+                                    {showAddAssets
+                                        ? <div>
+                                            <Text>Asset groups</Text>
+                                            <CreateAssetGroup/>
+                                        </div>
+                                        : null}
                                 </div>
                             </DialogContent>
                             <DialogActions>
