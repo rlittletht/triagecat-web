@@ -11,11 +11,12 @@ export class Assets extends TtApiBase
 {
     private NormalizeAsset(asset: Asset): Asset
     {
-        const priorityValue = Number((asset as any).priority);
+        const priorityValue = Number(asset.priority);
 
         return {
             ...asset,
-            priority: Number.isFinite(priorityValue) ? priorityValue : 0
+            priority: Number.isFinite(priorityValue) ? priorityValue : 0,
+            trashed: asset.trashed ? true : false
         };
     }
 
@@ -54,7 +55,7 @@ export class Assets extends TtApiBase
         return [];
     }
 
-    async QueryAssets(triaged?: boolean, assetGroupName?: string): Promise<AssetEx[]>
+    async QueryAssets(triaged?: boolean, trashed?: boolean, assetGroupName?: string): Promise<AssetEx[]>
     {
         try
         {
@@ -62,6 +63,7 @@ export class Assets extends TtApiBase
                 "api/assets/QueryAssets",
                 {
                     ...WebApiInterop.OptionalParam("triaged", triaged),
+                    ...WebApiInterop.OptionalParam("trashed", trashed),
                     ...WebApiInterop.OptionalParam("assetGroupName", assetGroupName)
                 });
 

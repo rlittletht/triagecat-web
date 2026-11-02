@@ -19,7 +19,7 @@ import { UserAssetStatusFromUserIdAndAssetEx } from "../Model/UserAssetStatus";
 interface State
 {
     images: AssetEx[];
-    triageFilter: "all" | "untriaged";
+    triageFilter: TriageFilter;
     userEmail?: string;
     viewingImage?: AssetEx;
     page: number;
@@ -30,6 +30,8 @@ interface State
     editingId?: string;
     draftNotes: string;
 }
+
+type TriageFilter = "all" | "untriaged" | "trashed";
 
 export interface ImageGridProps
 {
@@ -105,13 +107,17 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         try
         {
             const triaged = this.state.triageFilter === "untriaged" ? false : undefined;
-            const images = await this.context.WebApi.Assets.QueryAssets(triaged);
+            const trashed = this.state.triageFilter === "trashed" ? true : undefined;
+
+            const images = await this.context.WebApi.Assets.QueryAssets(triaged, trashed);
 
             if (!Array.isArray(images))
                 throw new Error("Expected an array of images");
 
+            const filteredImages = this.state.triageFilter === "trashed" ? images.filter(image => image.trashed) : images;
+
             if (!controller.signal.aborted)
-                this.setState({ images, loading: false, page: 1 });
+                this.setState({ images: filteredImages, loading: false, page: 1 });
         }
         catch (error)
         {
@@ -134,12 +140,69 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
     }
 
-    private updateUserAssetStatus(baseAsset: AssetEx, triaged: boolean): void
+    private persistUserAssetStatus(baseAsset: AssetEx, updatedAsset: AssetEx): void
     {
         const userId = this.context.authInfo.userId;
         if (userId === "")
             return;
 
+        const baseUserAssetStatus = UserAssetStatusFromUserIdAndAssetEx(userId, baseAsset);
+        const updatedUserAssetStatus = UserAssetStatusFromUserIdAndAssetEx(userId, updatedAsset);
+
+        void this.context.WebApi.Assets.UpdateUserAssetStatus(baseUserAssetStatus, updatedUserAssetStatus);
+    }
+
+    private updateAssetPriority(baseAsset: AssetEx, priority: number): void
+    {
+        const shouldAutoTriage = baseAsset.priority === 0 && priority !== 0;
+        const updatedAsset = {
+            ...baseAsset,
+            priority,
+            triaged: shouldAutoTriage ? true : baseAsset.triaged
+        };
+
+        this.updateAsset(baseAsset, updatedAsset);
+
+        if (shouldAutoTriage && !baseAsset.triaged)
+            this.persistUserAssetStatus(baseAsset, updatedAsset);
+    }
+
+
+    //return true if we should move away from this item
+    private trashAsset(baseAsset: AssetEx): boolean
+    {
+        const updatedAsset = { ...baseAsset, trashed: !baseAsset.trashed, triaged: true };
+        let moveAway = false;
+
+        if (baseAsset.trashed == false)
+        {
+            moveAway = true;
+            this.setState(
+                state =>
+                {
+                    const images = state.images.filter(image => image.assetId !== baseAsset.assetId);
+                    const totalPages = Math.max(1, Math.ceil(images.length / state.pageSize));
+                    const page = Math.min(state.page, totalPages);
+                    const isEditingRemovedImage = state.editingId === baseAsset.assetId;
+
+                    return {
+                        images,
+                        viewingImage: state.viewingImage?.assetId === baseAsset.assetId ? undefined : state.viewingImage,
+                        editingId: isEditingRemovedImage ? undefined : state.editingId,
+                        draftNotes: isEditingRemovedImage ? "" : state.draftNotes,
+                        page
+                    };
+                });
+            void this.context.WebApi.Assets.UpdateAsset(baseAsset, updatedAsset);
+        }
+        else
+            this.updateAsset(baseAsset, updatedAsset);
+        this.persistUserAssetStatus(baseAsset, updatedAsset);
+        return moveAway;
+    }
+
+    private updateUserAssetStatus(baseAsset: AssetEx, triaged: boolean): void
+    {
         const updatedAsset = { ...baseAsset, triaged };
 
         this.setState(
@@ -148,13 +211,10 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                 viewingImage: state.viewingImage?.assetId === updatedAsset.assetId ? updatedAsset : state.viewingImage
             }));
 
-        const baseUserAssetStatus = UserAssetStatusFromUserIdAndAssetEx(userId, baseAsset);
-        const updatedUserAssetStatus = UserAssetStatusFromUserIdAndAssetEx(userId, updatedAsset);
-
-        void this.context.WebApi.Assets.UpdateUserAssetStatus(baseUserAssetStatus, updatedUserAssetStatus);
+        this.persistUserAssetStatus(baseAsset, updatedAsset);
     }
 
-    private updateUserPreferences(updatedPreferences: { imagesPerPage?: number; tileSize?: number }): void
+    private updateUserPreferences(updatedPreferences: { imagesPerPage?: number; tileSize?: number; defaultFilter?: string }): void
     {
         const basePreferences = this.context.userPreferences;
         const mergedPreferences = {
@@ -170,26 +230,10 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         void this.context.WebApi.Users.UpdateUserPreferences(basePreferences, mergedPreferences);
     }
 
-    //private async persistUpdate(id: string, patch: Partial<Asset>): Promise<void>
-    //{
-    //    try
-    //    {
-    //        const response = await fetch(
-    //            this.props.updateUrl!,
-    //            {
-    //                method: "PATCH",
-    //                headers: { "Content-Type": "application/json" },
-    //                body: JSON.stringify({ id, ...patch })
-    //            });
-    //        if (!response.ok)
-    //            throw new Error(`HTTP ${response.status}`);
-    //    }
-    //    catch (error)
-    //    {
-    //        // Replace with your application's toast/error handling and retry policy.
-    //        console.error("Could not save image metadata:", error);
-    //    }
-    //}
+    private triageFilterFromDefaultFilter(defaultFilter: string): TriageFilter
+    {
+        return defaultFilter === "untriaged" ? "untriaged" : defaultFilter === "trashed" ? "trashed" : "all";
+    }
 
     private async loadCurrentUser(): Promise<void>
     {
@@ -203,7 +247,13 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                 const preferences = await this.context.WebApi.Users.GetUserPreferences(authResult.userId);
 
                 this.context.userPreferences = preferences;
-                this.updateStateFromUserPreferences(this.context.userPreferences, true);
+                this.updateStateFromUserPreferences(
+                    this.context.userPreferences,
+                    true,
+                    () =>
+                    {
+                        void this.loadManifest();
+                    });
             }
 
             this.syncAuthStateFromContext();
@@ -235,15 +285,18 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         this.setState({ userEmail: authInfo.email === "" ? undefined : authInfo.email });
     }
 
-    updateStateFromUserPreferences(prefs: UserPreferences, resetPage: boolean)
+    updateStateFromUserPreferences(prefs: UserPreferences, resetPage: boolean, onComplete?: () => void)
     {
         const tileSizes = s_staticConfig.availableTileSizes;
 
-        this.setState({
-            pageSize: prefs.imagesPerPage > 0 ? prefs.imagesPerPage : this.state.pageSize,
-            tileSize: prefs.tileSize > 0 && tileSizes.includes(prefs.tileSize) ? prefs.tileSize : this.state.tileSize,
-            page: resetPage ? 1 : this.state.page
-        });
+        this.setState(
+            {
+                pageSize: prefs.imagesPerPage > 0 ? prefs.imagesPerPage : this.state.pageSize,
+                tileSize: prefs.tileSize > 0 && tileSizes.includes(prefs.tileSize) ? prefs.tileSize : this.state.tileSize,
+                triageFilter: this.triageFilterFromDefaultFilter(prefs.defaultFilter),
+                page: resetPage ? 1 : this.state.page
+            },
+            onComplete);
     }
 
     private async onAuthChanged(): Promise<void>
@@ -273,6 +326,83 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
         const visibleImages = images.slice((page - 1) * pageSize, page * pageSize);
         const viewingIndex = viewingImage ? visibleImages.findIndex(image => image.assetId === viewingImage.assetId) : -1;
+
+        const onNext = () =>
+        {
+            if (viewingIndex >= 0 && viewingIndex < visibleImages.length - 1)
+                this.setState({ viewingImage: visibleImages[viewingIndex + 1] });
+        };
+
+        const onPrevious = () =>
+        {
+            if (viewingIndex > 0)
+                this.setState({ viewingImage: visibleImages[viewingIndex - 1] });
+        };
+
+        const onTileSizeChanged = (updatedTileSize: number) =>
+        {
+            this.setState({ tileSize: updatedTileSize });
+            this.updateUserPreferences({ tileSize: updatedTileSize });
+        };
+
+        const onTriageFilterChanged = (filter: TriageFilter) =>
+        {
+            this.setState(
+                { triageFilter: filter, page: 1 },
+                () =>
+                {
+                    this.updateUserPreferences({ defaultFilter: filter });
+                    void this.loadManifest();
+                });
+        };
+
+        const onPriorityChanged = (id: string, priority: number) =>
+        {
+            const baseAsset = this.state.images.find(image => image.assetId === id);
+            if (!baseAsset)
+                return;
+
+            this.updateAssetPriority(baseAsset, priority);
+        };
+
+        const onPageSizeChanged = (updatedPageSize: number) =>
+        {
+            this.setState({ pageSize: updatedPageSize, page: 1 });
+            this.updateUserPreferences({ imagesPerPage: updatedPageSize });
+        };
+
+        const onRatingChanged = (id: string, priority: number) =>
+        {
+            const baseAsset = this.state.images.find(image => image.assetId === id);
+            if (!baseAsset)
+                return;
+
+            this.updateAssetPriority(baseAsset, priority);
+        };
+
+        const onTriageChanged = (id: string, triaged: boolean) =>
+        {
+            const baseAsset = this.state.images.find(image => image.assetId === id);
+            if (!baseAsset)
+                return;
+
+            this.updateUserAssetStatus(baseAsset, triaged);
+        };
+
+        const canGoPrevious = viewingIndex > 0;
+        const canGoNext = viewingIndex >= 0 && viewingIndex < visibleImages.length - 1;
+
+        const onZoomTrashRequested = (selected: AssetEx) =>
+        {
+            if (this.trashAsset(selected))
+            {
+                if (canGoNext)
+                    onNext();
+                else if (canGoPrevious)
+                    onPrevious();
+            }
+        }
+
         return (
             <div className="triage-container">
                 <ImageGridToolbar
@@ -289,25 +419,10 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     onAuthChanged={() => void this.onAuthChanged()}
                     onAssetsAdded={() => void this.loadManifest()}
                     onRefresh={() => void this.loadManifest()}
-                    onTileSizeChanged={updatedTileSize =>
-                    {
-                        this.setState({ tileSize: updatedTileSize });
-                        this.updateUserPreferences({ tileSize: updatedTileSize });
-                    }}
-                    onPageSizeChanged={updatedPageSize =>
-                    {
-                        this.setState({ pageSize: updatedPageSize, page: 1 });
-                        this.updateUserPreferences({ imagesPerPage: updatedPageSize });
-                    }}
-                    onTriageFilterChanged={filter =>
-                    {
-                        this.setState({ triageFilter: filter, page: 1 }, () =>
-                        {
-                            void this.loadManifest();
-                        });
-                    }}
-                />
-                <div ref={this.scrollAreaRef} className="triage-scroll-area" >
+                    onTileSizeChanged={onTileSizeChanged}
+                    onPageSizeChanged={onPageSizeChanged}
+                    onTriageFilterChanged={onTriageFilterChanged}/>
+                <div ref={this.scrollAreaRef} className="triage-scroll-area">
                     {loading
                          ? <div className="triage-status">
                                <Spinner label="Loading image manifest..."/>
@@ -325,22 +440,9 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                                             key={image.assetId}
                                             image={image}
                                             tilesize={tileSize}
-                                            onRatingChanged={(id, priority) =>
-                                            {
-                                                const baseAsset = this.state.images.find(image => image.assetId === id);
-                                                if (!baseAsset)
-                                                    return;
-
-                                                this.updateAsset(baseAsset, { ...baseAsset, priority });
-                                            }}
-                                            onTriagedChanged={(id, triaged) =>
-                                            {
-                                                const baseAsset = this.state.images.find(image => image.assetId === id);
-                                                if (!baseAsset)
-                                                    return;
-
-                                                this.updateUserAssetStatus(baseAsset, triaged);
-                                            }}
+                                            onRatingChanged={onRatingChanged}
+                                            onTriagedChanged={onTriageChanged}
+                                            onTrashRequested={selected => this.trashAsset(selected)}
                                             onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
                                             onImageClicked={selectedImage => this.onImageTileClicked(selectedImage)}/>
                                             ))
@@ -350,28 +452,13 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                 <ImageZoom
                     image={viewingImage}
                     onDismiss={() => this.setState({ viewingImage: undefined })}
-                    canGoPrevious={viewingIndex > 0}
-                    canGoNext={viewingIndex >= 0 && viewingIndex < visibleImages.length - 1}
-                    onPrevious={() =>
-                    {
-                        if (viewingIndex > 0)
-                            this.setState({ viewingImage: visibleImages[viewingIndex - 1] });
-                    }}
-                    onNext={() =>
-                    {
-                        if (viewingIndex >= 0 && viewingIndex < visibleImages.length - 1)
-                            this.setState({ viewingImage: visibleImages[viewingIndex + 1] });
-                    }}
-                    onPriorityChanged={(id, priority) =>
-                    {
-                        const baseAsset = this.state.images.find(image => image.assetId === id);
-                        if (!baseAsset)
-                            return;
-
-                        this.updateAsset(baseAsset, { ...baseAsset, priority });
-                    }}
+                    canGoPrevious={canGoPrevious}
+                    canGoNext={canGoNext}
+                    onPrevious={onPrevious}
+                    onNext={onNext}
+                    onPriorityChanged={onPriorityChanged}
                     onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
-                />
+                    onTrashRequested={onZoomTrashRequested}/>
                 <ImageNotesDialog
                     open={editingId !== undefined}
                     notes={draftNotes}

@@ -146,7 +146,17 @@
     z-index: 1;
 }
 
+.triage-image-viewer-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .triage-image-viewer-notes
 {
     min-width: 32px;
+}
+
+.triage-image-viewer-trash{
+    color: white !important
 }

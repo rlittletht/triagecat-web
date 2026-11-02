@@ -1,16 +1,17 @@
 import * as React from "react";
 import { AssetEx } from "../Model/AssetEx";
-import { DismissRegular, FastForwardRegular, NoteRegular, RewindRegular } from "@fluentui/react-icons";
+import { DismissRegular, FastForwardRegular, RewindRegular } from "@fluentui/react-icons";
 import
 {
     Button,
     Dialog,
     DialogBody,
     DialogContent,
-    DialogSurface,
-    Tooltip
+    DialogSurface
 } from "@fluentui/react-components";
 import { ImagePriority } from "./ImagePriority";
+import { ImageNotes } from "./ImageNotes";
+import { ImageTrash } from "./ImageTrash";
 
 export interface ImageZoomProps
 {
@@ -18,6 +19,7 @@ export interface ImageZoomProps
     onDismiss: () => void;
     onPriorityChanged: (id: string, priority: number) => void;
     onNotesRequested: (image: AssetEx) => void;
+    onTrashRequested: (image: AssetEx) => void;
     canGoPrevious: boolean;
     canGoNext: boolean;
     onPrevious: () => void;
@@ -31,7 +33,7 @@ export class ImageZoom extends React.Component<ImageZoomProps>
 {
     render(): React.ReactNode
     {
-        const { image, onDismiss, onPriorityChanged, onNotesRequested, canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
+        const { image, onDismiss, onPriorityChanged, onNotesRequested, onTrashRequested, canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
 
         return (
             <Dialog open={image !== undefined} onOpenChange={(_, data) =>
@@ -80,16 +82,19 @@ export class ImageZoom extends React.Component<ImageZoomProps>
                                                 priority={image.priority}
                                                 onPriorityChanged={priority => onPriorityChanged(image.assetId, priority)}
                                             />
-                                            <Tooltip content={image.notes ? "Edit notes" : "Add notes"} relationship="label">
-                                                <Button
-                                                    size="small"
-                                                    appearance="secondary"
-                                                    className="triage-image-viewer-notes"
-                                                    icon={<NoteRegular/>}
-                                                    aria-label={`Edit notes for ${image.path}`}
-                                                    onClick={() => onNotesRequested(image)}
+                                            <div className="triage-image-viewer-actions">
+                                                <ImageNotes
+                                                    image={image}
+                                                    onNotesRequested={onNotesRequested}
                                                 />
-                                            </Tooltip>
+                                                <ImageTrash
+                                                    imagePath={image.path}
+                                                    trashed={image.trashed}
+                                                    buttonAppearance="subtle"
+                                                    buttonClassName="triage-image-viewer-trash"
+                                                    onTrashRequested={() => onTrashRequested(image)}
+                                                />
+                                            </div>
                                         </div>
                                     </>
                                     : null

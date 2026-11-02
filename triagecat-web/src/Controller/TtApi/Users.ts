@@ -17,7 +17,8 @@ export class Users extends TtApiBase
 
         return {
             imagesPerPage: Number.isFinite(imagesPerPage) ? imagesPerPage : 0,
-            tileSize: Number.isFinite(tileSize) ? tileSize : 0
+            tileSize: Number.isFinite(tileSize) ? tileSize : 0,
+            defaultFilter: preferences.defaultFilter || ""
         };
     }
 

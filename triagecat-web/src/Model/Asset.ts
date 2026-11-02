@@ -5,11 +5,13 @@ export interface Asset
     path: string;
     notes: string;
     priority: number;
+    trashed: boolean;
 }
 
 export const EmptyAsset: Asset = {
     assetId: "",
     path: "",
     notes: "",
-    priority: 0
+    priority: 0,
+    trashed: false
 };

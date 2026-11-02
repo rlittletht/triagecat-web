@@ -1,8 +1,8 @@
 import * as React from "react";
-import { Button, Tooltip } from "@fluentui/react-components";
-import { NoteRegular } from "@fluentui/react-icons";
 import { AssetEx } from "../Model/AssetEx";
 import { ImagePriority } from "./ImagePriority";
+import { ImageNotes } from "./ImageNotes";
+import { ImageTrash } from "./ImageTrash";
 import { TriageState } from "./TriageState";
 
 import "../Styles//ImageTile.css";
@@ -13,6 +13,7 @@ interface ImageTileProps
     tilesize: number;
     onRatingChanged: (id: string, rating: number) => void;
     onTriagedChanged: (id: string, triaged: boolean) => void;
+    onTrashRequested: (image: AssetEx) => void;
     onNotesRequested: (image: AssetEx) => void;
     onImageClicked?: (image: AssetEx) => void;
 }
@@ -41,15 +42,17 @@ export class ImageTile extends React.PureComponent<ImageTileProps>
                             imagePath={image.path}
                             onTriagedChanged={triaged => this.props.onTriagedChanged(image.assetId, triaged)}
                         />
-                        <Tooltip content={image.notes ? "Edit notes" : "Add notes"} relationship="label">
-                            <Button
-                                size="small"
-                                appearance="subtle"
-                                className="triage-notes-button"
-                                icon={<NoteRegular/>}
-                                aria-label={`Edit notes for ${image.path}`}
-                                onClick={() => onNotesRequested(image)}/>
-                        </Tooltip>
+                        <ImageNotes
+                            image={image}
+                            onNotesRequested={onNotesRequested}
+                        />
+                        <ImageTrash
+                            imagePath={image.path}
+                            trashed={image.trashed}
+                            buttonAppearance="subtle"
+                            buttonClassName="triage-trash-button"
+                            onTrashRequested={() => this.props.onTrashRequested(image)}
+                        />
                     </div>
                 </div>
                 {image.notes && <span className="triage-notes-indicator" title="Has notes"/>}

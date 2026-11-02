@@ -17,7 +17,7 @@ export interface ImageGridToolbarProps
     totalPages: number;
     pageSize: number;
     tileSize: number;
-    triageFilter: "all" | "untriaged";
+    triageFilter: "all" | "untriaged" | "trashed";
     userEmail?: string;
     showAddAssets: boolean;
     tileSizes: number[];
@@ -28,7 +28,7 @@ export interface ImageGridToolbarProps
     onRefresh: () => void;
     onTileSizeChanged: (tileSize: number) => void;
     onPageSizeChanged: (pageSize: number) => void;
-    onTriageFilterChanged: (filter: "all" | "untriaged") => void;
+    onTriageFilterChanged: (filter: "all" | "untriaged" | "trashed") => void;
 }
 
 /*----------------------------------------------------------------------------
@@ -76,12 +76,13 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
                         <Text>Show</Text>
                         <Dropdown
                             style={{minWidth: `25px`}}
-                            value={triageFilter === "all" ? "All items" : "Untriaged"}
+                            value={triageFilter === "all" ? "All items" : triageFilter === "trashed" ? "Trashed" : "Untriaged"}
                             selectedOptions={[triageFilter]}
-                            onOptionSelect={(_, data) => onTriageFilterChanged((data.optionValue as "all" | "untriaged") ?? "all")}
+                            onOptionSelect={(_, data) => onTriageFilterChanged((data.optionValue as "all" | "untriaged" | "trashed") ?? "all")}
                             aria-label="Triage filter">
                             <Option value="all" text="All items">All items</Option>
                             <Option value="untriaged" text="Untriaged">Untriaged</Option>
+                            <Option value="trashed" text="Trashed">Trashed</Option>
                         </Dropdown>
                     </div>
                     <Text>Tile size</Text>

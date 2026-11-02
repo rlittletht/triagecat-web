@@ -35,6 +35,10 @@
     color: white !important;
                      }
 
+.triage-trash-button {
+    color: white !important;
+}
+
 .triage-tile-actions {
     display: flex;
     align-items: center;
