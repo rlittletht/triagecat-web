@@ -7,6 +7,12 @@
     overflow: hidden;
 }
 
+.triage-toolbar-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
 .triage-toolbar
 {
     display: flex;
@@ -22,6 +28,12 @@
     border-bottom: 1px solid #ddd;
 }
 
+.triage-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 .triage-navigation,
 .triage-page-size
 {
@@ -34,6 +46,8 @@
 {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    margin-right: 2em;
     gap: 12px;
 }
 

@@ -12,6 +12,7 @@ import { ImageGridToolbar } from "./ImageGridToolbar";
 import { ImageNotesDialog } from "./ImageNotesDialog";
 import { ImageTile } from "./ImageTile";
 import { ImageZoom } from "./ImageZoom";
+import { AssetStatusFilterValue } from "./AssetStatusFilter";
 import "../Styles/ImageGrid.css";
 import { UserPreferences } from "../Model/UserPreferences";
 import { UserAssetStatusFromUserIdAndAssetEx } from "../Model/UserAssetStatus";
@@ -33,7 +34,7 @@ interface State
     draftNotes: string;
 }
 
-type TriageFilter = "all" | "untriaged" | "trashed";
+type TriageFilter = AssetStatusFilterValue;
 
 export interface ImageGridProps
 {
