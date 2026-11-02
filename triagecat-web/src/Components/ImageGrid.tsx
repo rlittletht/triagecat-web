@@ -19,6 +19,8 @@ import { UserAssetStatusFromUserIdAndAssetEx } from "../Model/UserAssetStatus";
 interface State
 {
     images: AssetEx[];
+    assetGroupNames: string[];
+    selectedAssetGroupName?: string;
     triageFilter: TriageFilter;
     userEmail?: string;
     viewingImage?: AssetEx;
@@ -57,6 +59,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         this.scrollAreaRef = React.createRef<HTMLDivElement>();
         this.state = {
             images: [],
+            assetGroupNames: [],
+            selectedAssetGroupName: undefined,
             triageFilter: "all",
             page: 1,
             pageSize: props.initialPageSize ?? 100,
@@ -73,6 +77,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     componentDidMount(): void
     {
         this.applyTileSizePreference(this.context.userPreferences.tileSize);
+        void this.loadAssetGroups();
         void this.loadManifest();
         void this.loadCurrentUser();
     }
@@ -108,8 +113,9 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         {
             const triaged = this.state.triageFilter === "untriaged" ? false : undefined;
             const trashed = this.state.triageFilter === "trashed" ? true : undefined;
+            const assetGroupName = this.state.selectedAssetGroupName;
 
-            const images = await this.context.WebApi.Assets.QueryAssets(triaged, trashed);
+            const images = await this.context.WebApi.Assets.QueryAssets(triaged, trashed, assetGroupName);
 
             if (!Array.isArray(images))
                 throw new Error("Expected an array of images");
@@ -123,6 +129,42 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
         {
             if (!controller.signal.aborted)
                 this.setState({ loading: false, error: String(error) });
+        }
+    }
+
+    private async loadAssetGroups(): Promise<void>
+    {
+        try
+        {
+            const assetGroups = await this.context.WebApi.AssetGroups.GetAllAssetGroups();
+
+            if (!Array.isArray(assetGroups))
+                throw new Error("Expected an array of asset groups");
+
+            const assetGroupNames = [...new Set(
+                assetGroups
+                    .map(assetGroup => assetGroup.name.trim())
+                    .filter(name => name !== ""))];
+
+            this.setState(state =>
+            {
+                const selectedAssetGroupName = state.selectedAssetGroupName;
+                if (selectedAssetGroupName !== undefined
+                    && selectedAssetGroupName !== ""
+                    && !assetGroupNames.includes(selectedAssetGroupName))
+                {
+                    return {
+                        assetGroupNames,
+                        selectedAssetGroupName: undefined
+                    };
+                }
+
+                return { assetGroupNames };
+            });
+        }
+        catch (error)
+        {
+            this.context.logError(`Failed to retrieve asset groups: ${String(error)}`, 1000);
         }
     }
 
@@ -305,6 +347,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
         this.updateStateFromUserPreferences(this.context.userPreferences, true);
 
+        await this.loadAssetGroups();
+
         await this.loadManifest();
     }
 
@@ -322,7 +366,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
 
     render(): React.ReactNode
     {
-        const { images, triageFilter, page, pageSize, tileSize, loading, error, editingId, draftNotes, viewingImage } = this.state;
+        const { images, assetGroupNames, selectedAssetGroupName, triageFilter, page, pageSize, tileSize, loading, error, editingId, draftNotes, viewingImage } = this.state;
         const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
         const visibleImages = images.slice((page - 1) * pageSize, page * pageSize);
         const viewingIndex = viewingImage ? visibleImages.findIndex(image => image.assetId === viewingImage.assetId) : -1;
@@ -354,6 +398,14 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     this.updateUserPreferences({ defaultFilter: filter });
                     void this.loadManifest();
                 });
+        };
+
+        const onAssetGroupChanged = (assetGroupName?: string) =>
+        {
+            this.setState({ selectedAssetGroupName: assetGroupName, page: 1 }, () =>
+            {
+                void this.loadManifest();
+            });
         };
 
         const onPriorityChanged = (id: string, priority: number) =>
@@ -411,6 +463,8 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     pageSize={pageSize}
                     tileSize={tileSize}
                     triageFilter={triageFilter}
+                    assetGroupNames={assetGroupNames}
+                    selectedAssetGroupName={selectedAssetGroupName}
                     userEmail={this.state.userEmail}
                     showAddAssets={this.context.authInfo.showAddAssets}
                     tileSizes={s_staticConfig.availableTileSizes}
@@ -418,7 +472,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     onNextPage={() => this.setState({ page: page + 1 })}
                     onAuthChanged={() => void this.onAuthChanged()}
                     onAssetsAdded={() => void this.loadManifest()}
-                    onRefresh={() => void this.loadManifest()}
+                    onRefresh={() =>
+                    {
+                        void this.loadAssetGroups();
+                        void this.loadManifest();
+                    }}
+                    onAssetGroupChanged={onAssetGroupChanged}
                     onTileSizeChanged={onTileSizeChanged}
                     onPageSizeChanged={onPageSizeChanged}
                     onTriageFilterChanged={onTriageFilterChanged}/>

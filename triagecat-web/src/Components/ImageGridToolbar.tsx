@@ -19,12 +19,15 @@ export interface ImageGridToolbarProps
     triageFilter: "all" | "untriaged" | "trashed";
     userEmail?: string;
     showAddAssets: boolean;
+    assetGroupNames: string[];
+    selectedAssetGroupName?: string;
     tileSizes: number[];
     onPreviousPage: () => void;
     onNextPage: () => void;
     onAuthChanged: () => void;
     onAssetsAdded: () => void;
     onRefresh: () => void;
+    onAssetGroupChanged: (assetGroupName?: string) => void;
     onTileSizeChanged: (tileSize: number) => void;
     onPageSizeChanged: (pageSize: number) => void;
     onTriageFilterChanged: (filter: "all" | "untriaged" | "trashed") => void;
@@ -46,18 +49,33 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
             triageFilter,
             userEmail,
             showAddAssets,
+            assetGroupNames,
+            selectedAssetGroupName,
             tileSizes,
             onPreviousPage,
             onNextPage,
             onAuthChanged,
             onAssetsAdded,
             onRefresh,
+            onAssetGroupChanged,
             onTileSizeChanged,
             onPageSizeChanged,
             onTriageFilterChanged
         } = this.props;
 
         const tileSizeIndex = Math.max(0, tileSizes.indexOf(tileSize));
+        const allAssetGroupOptionValue = "__all__";
+        const noneAssetGroupOptionValue = "__none__";
+        const selectedAssetGroupOptionValue = selectedAssetGroupName === undefined
+            ? allAssetGroupOptionValue
+            : selectedAssetGroupName === ""
+                ? noneAssetGroupOptionValue
+                : selectedAssetGroupName;
+        const selectedAssetGroupText = selectedAssetGroupName === undefined
+            ? "<All>"
+            : selectedAssetGroupName === ""
+                ? "<None>"
+                : selectedAssetGroupName;
 
         return (
             <div className="triage-toolbar">
@@ -82,6 +100,35 @@ export class ImageGridToolbar extends React.Component<ImageGridToolbarProps>
                             <Option value="all" text="All items">All items</Option>
                             <Option value="untriaged" text="Untriaged">Untriaged</Option>
                             <Option value="trashed" text="Trashed">Trashed</Option>
+                        </Dropdown>
+                    </div>
+                    <div>
+                        <Text>Asset group</Text>
+                        <Dropdown
+                            value={selectedAssetGroupText}
+                            style={{minWidth: `25px`}}
+                            selectedOptions={[selectedAssetGroupOptionValue]}
+                            onOptionSelect={(_, data) =>
+                            {
+                                const optionValue = String(data.optionValue ?? allAssetGroupOptionValue);
+                                if (optionValue === allAssetGroupOptionValue)
+                                {
+                                    onAssetGroupChanged(undefined);
+                                    return;
+                                }
+
+                                if (optionValue === noneAssetGroupOptionValue)
+                                {
+                                    onAssetGroupChanged("");
+                                    return;
+                                }
+
+                                onAssetGroupChanged(optionValue);
+                            }}
+                            aria-label="Asset group filter">
+                            <Option value={allAssetGroupOptionValue} text="<All>">&lt;All&gt;</Option>
+                            <Option value={noneAssetGroupOptionValue} text="<None>">&lt;None&gt;</Option>
+                            {assetGroupNames.map(name => <Option key={name} value={name} text={name}>{name}</Option>)}
                         </Dropdown>
                     </div>
                     <Text>Tile size</Text>
