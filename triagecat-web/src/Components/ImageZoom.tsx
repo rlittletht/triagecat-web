@@ -26,14 +26,37 @@ export interface ImageZoomProps
     onNext: () => void;
 }
 
+interface ImageZoomState
+{
+    rotateImage180: boolean;
+}
+
 /*----------------------------------------------------------------------------
     %%Class: ImageZoom
 ----------------------------------------------------------------------------*/
-export class ImageZoom extends React.Component<ImageZoomProps>
+export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
 {
+    constructor(props: ImageZoomProps)
+    {
+        super(props);
+        this.state = {
+            rotateImage180: false
+        };
+    }
+
+    componentDidUpdate(prevProps: ImageZoomProps): void
+    {
+        const previousImageId = prevProps.image?.assetId;
+        const currentImageId = this.props.image?.assetId;
+
+        if (previousImageId !== currentImageId && this.state.rotateImage180)
+            this.setState({ rotateImage180: false });
+    }
+
     render(): React.ReactNode
     {
         const { image, onDismiss, onPriorityChanged, onNotesRequested, onTrashRequested, canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
+        const { rotateImage180 } = this.state;
 
         return (
             <Dialog open={image !== undefined} onOpenChange={(_, data) =>
@@ -74,7 +97,12 @@ export class ImageZoom extends React.Component<ImageZoomProps>
                             {
                                 image
                                     ? <>
-                                        <img src={image.path} className="triage-image-viewer-image" alt={image.path}/>
+                                        <img
+                                            src={image.path}
+                                            className="triage-image-viewer-image"
+                                            alt={image.path}
+                                            style={{ transform: rotateImage180 ? "rotate(180deg)" : undefined }}
+                                        />
                                         <div className="triage-image-viewer-controls">
                                             <ImagePriority
                                                 tilesize={320}
@@ -83,6 +111,13 @@ export class ImageZoom extends React.Component<ImageZoomProps>
                                                 onPriorityChanged={priority => onPriorityChanged(image.assetId, priority)}
                                             />
                                             <div className="triage-image-viewer-actions">
+                                                <Button
+                                                    size="small"
+                                                    appearance="subtle"
+                                                    className="triage-image-viewer-rotate"
+                                                    onClick={() => this.setState({ rotateImage180: !rotateImage180 })}>
+                                                    Rotate image
+                                                </Button>
                                                 <ImageNotes
                                                     image={image}
                                                     onNotesRequested={onNotesRequested}

@@ -171,6 +171,12 @@
     min-width: 32px;
 }
 
-.triage-image-viewer-trash{
-    color: white !important
+.triage-image-viewer-trash
+{
+    color: white !important;
+}
+
+.triage-image-viewer-rotate
+{
+    color: white !important;
 }
