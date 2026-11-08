@@ -24,6 +24,7 @@ interface AddAssetsState
 {
     open: boolean;
     rootPath: string;
+    assetGroup: string;
     assetPathsText: string;
     submitting: boolean;
     error?: string;
@@ -43,26 +44,37 @@ export class AddAssets extends React.Component<AddAssetsProps, AddAssetsState>
         this.state = {
             open: false,
             rootPath: "",
+            assetGroup: "",
             assetPathsText: "",
             submitting: false
         };
     }
 
-    private parsePaths(input: string): string[]
+    private parseLines(input: string): AddAsset[]
     {
-        return input
-            .split(/\r?\n/)
-            .map(path => path.trim())
-            .filter(path => path !== "");
+        const lines = input.split(/\r?\n/);
+        const assets: AddAsset[] = [];
+
+        for (const line of lines)
+        {
+            const splitCsv = line
+                .split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
+                .map((value) => value.trim().replace(/^"(.*)"$/, "$1").replace(/""/g, "\""));
+
+            const addAsset: AddAsset = { path: splitCsv[0], notes: splitCsv[1] || undefined };
+
+            assets.push(addAsset);
+        }
+
+        return assets;
     }
 
     private async doAddAssets(): Promise<void>
     {
-        const { rootPath } = this.state;
-        const paths = this.parsePaths(this.state.assetPathsText)
-            .map(path => `${rootPath}${path}`);
+        const { rootPath, assetGroup, assetPathsText } = this.state;
+        const assets = this.parseLines(assetPathsText);
 
-        if (paths.length === 0)
+        if (assets.length === 0)
         {
             this.setState({ error: "Enter one or more asset paths." });
             return;
@@ -70,10 +82,21 @@ export class AddAssets extends React.Component<AddAssetsProps, AddAssetsState>
 
         this.setState({ submitting: true, error: undefined });
 
+        for (let i = 0; i < assets.length; i++)
+        {
+            if (rootPath.trim() !== "")
+            {
+                const slash = rootPath.trim().endsWith("/") ? "" : "/";
+                assets[i].path = rootPath.trim() + slash + assets[i].path;
+            }
+
+            if (assetGroup.trim() !== "")
+                assets[i].assetGroupName = assetGroup.trim();
+        }
+
         try
         {
-            const assetsToAdd: AddAsset[] = paths.map(path => ({ path }));
-            await this.context.WebApi.Assets.AddAssets(assetsToAdd);
+            await this.context.WebApi.Assets.AddAssets(assets);
             this.setState({ open: false, assetPathsText: "", submitting: false });
             this.props.onAssetsAdded?.();
         }
@@ -85,42 +108,46 @@ export class AddAssets extends React.Component<AddAssetsProps, AddAssetsState>
 
     render(): React.ReactNode
     {
-        const { open, rootPath, assetPathsText, submitting, error } = this.state;
+        const { open, rootPath, assetGroup, assetPathsText, submitting, error } = this.state;
 
         return (
             <>
-                <Button appearance="secondary" onClick={() => this.setState({ open: true, error: undefined })}>Add assets</Button>
-                <Dialog open={open} onOpenChange={(_, data) => this.setState({ open: data.open })}>
-                    <DialogSurface>
-                        <DialogBody>
-                            <DialogTitle>Add assets</DialogTitle>
-                            <DialogContent>
-                                <div style={{ display: "grid", gap: "8px" }}>
-                                    <Text>Root path</Text>
-                                    <Input
-                                        placeholder="Optional root path"
-                                        value={rootPath}
-                                        onChange={(_, data) => this.setState({ rootPath: data.value })}
-                                    />
-                                    <Textarea
+<Button appearance="secondary" onClick={() => this.setState({ open: true, error: undefined })}>Add assets</Button>
+<Dialog open={open} onOpenChange={(_, data) => this.setState({ open: data.open })}>
+    <DialogSurface>
+        <DialogBody>
+            <DialogTitle>Add assets</DialogTitle>
+            <DialogContent>
+                <div style={{ display: "grid", gap: "8px" }}>
+                    <Text>Root path</Text>
+                    <Input
+                        placeholder="Optional root path"
+                        value={rootPath}
+                        onChange={(_, data) => this.setState({ rootPath: data.value })}/>
+                    <Text>Asset group</Text>
+                    <Input
+                        placeholder="Optional asset group"
+                        value={assetGroup}
+                        onChange={(_, data) => this.setState({ assetGroup: data.value })}/>
+                    <Textarea
                                         resize="vertical"
                                         rows={8}
                                         style={{ width: "100%" }}
-                                        placeholder="One asset path per line"
+                                        placeholder="One asset path per line (optional metatags after comma)"
                                         value={assetPathsText}
                                         onChange={(_, data) => this.setState({ assetPathsText: data.value })}
                                     />
-                                    {error ? <Text role="alert">{error}</Text> : null}
-                                </div>
-                            </DialogContent>
-                            <DialogActions>
-                                <Button appearance="secondary" onClick={() => this.setState({ open: false })}>Cancel</Button>
-                                <Button appearance="primary" disabled={submitting} onClick={() => void this.doAddAssets()}>{submitting ? "Adding..." : "Add"}</Button>
-                            </DialogActions>
-                        </DialogBody>
-                    </DialogSurface>
-                </Dialog>
-            </>
+                    {error ? <Text role="alert">{error}</Text> : null}
+                </div>
+            </DialogContent>
+            <DialogActions>
+                <Button appearance="secondary" onClick={() => this.setState({ open: false })}>Cancel</Button>
+                <Button appearance="primary" disabled={submitting} onClick={() => void this.doAddAssets()}>{submitting ? "Adding..." : "Add"}</Button>
+            </DialogActions>
+        </DialogBody>
+    </DialogSurface>
+</Dialog>
+</>
         );
     }
 }

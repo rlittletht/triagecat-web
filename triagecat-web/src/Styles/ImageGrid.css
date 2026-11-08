@@ -96,6 +96,17 @@
     padding: 0;
 }
 
+.triage-image-viewer-filename {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    color: white;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
 .triage-image-viewer-body
 {
     height: 100%;
@@ -164,6 +175,10 @@
     display: flex;
     align-items: center;
     gap: 4px;
+}
+
+.triage-image-viewer-brightness {
+    min-width: 180px;
 }
 
 .triage-image-viewer-notes

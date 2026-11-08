@@ -7,7 +7,9 @@ import
     Dialog,
     DialogBody,
     DialogContent,
-    DialogSurface
+    DialogSurface,
+    Slider,
+    Text
 } from "@fluentui/react-components";
 import { ImagePriority } from "./ImagePriority";
 import { ImageNotes } from "./ImageNotes";
@@ -29,6 +31,7 @@ export interface ImageZoomProps
 interface ImageZoomState
 {
     rotateImage180: boolean;
+    brightnessGamma: number;
 }
 
 /*----------------------------------------------------------------------------
@@ -36,11 +39,19 @@ interface ImageZoomState
 ----------------------------------------------------------------------------*/
 export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
 {
+    private GetLeafFileName(path: string): string
+    {
+        const normalizedPath = path.split(/[?#]/)[0];
+        const segments = normalizedPath.split(/[\\/]/);
+        return segments[segments.length - 1] || path;
+    }
+
     constructor(props: ImageZoomProps)
     {
         super(props);
         this.state = {
-            rotateImage180: false
+            rotateImage180: false,
+            brightnessGamma: 1
         };
     }
 
@@ -49,14 +60,14 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
         const previousImageId = prevProps.image?.assetId;
         const currentImageId = this.props.image?.assetId;
 
-        if (previousImageId !== currentImageId && this.state.rotateImage180)
-            this.setState({ rotateImage180: false });
+        if (previousImageId !== currentImageId && (this.state.rotateImage180 || this.state.brightnessGamma !== 1))
+            this.setState({ rotateImage180: false, brightnessGamma: 1 });
     }
 
     render(): React.ReactNode
     {
         const { image, onDismiss, onPriorityChanged, onNotesRequested, onTrashRequested, canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
-        const { rotateImage180 } = this.state;
+        const { rotateImage180, brightnessGamma } = this.state;
 
         return (
             <Dialog open={image !== undefined} onOpenChange={(_, data) =>
@@ -97,11 +108,15 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                             {
                                 image
                                     ? <>
+                                        <Text className="triage-image-viewer-filename">{this.GetLeafFileName(image.path)}</Text>
                                         <img
                                             src={image.path}
                                             className="triage-image-viewer-image"
                                             alt={image.path}
-                                            style={{ transform: rotateImage180 ? "rotate(180deg)" : undefined }}
+                                            style={{
+                                                transform: rotateImage180 ? "rotate(180deg)" : undefined,
+                                                filter: `brightness(${brightnessGamma})`
+                                            }}
                                         />
                                         <div className="triage-image-viewer-controls">
                                             <ImagePriority
@@ -110,6 +125,17 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                 priority={image.priority}
                                                 onPriorityChanged={priority => onPriorityChanged(image.assetId, priority)}
                                             />
+                                            <div className="triage-image-viewer-brightness">
+                                                <Text style={{ color: "white" }}>Brightness</Text>
+                                                <Slider
+                                                    min={50}
+                                                    max={300}
+                                                    step={5}
+                                                    value={Math.round(brightnessGamma * 100)}
+                                                    onChange={(_, data) => this.setState({ brightnessGamma: data.value / 100 })}
+                                                    aria-label="Image brightness"
+                                                />
+                                            </div>
                                             <div className="triage-image-viewer-actions">
                                                 <Button
                                                     size="small"

@@ -98,6 +98,13 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             this.scrollAreaRef.current?.scrollTo({ top: 0, behavior: "auto" });
     }
 
+    private async reloadEverything(): Promise<void>
+    {
+        await this.loadCurrentUser();
+        await this.loadManifest();
+        await this.loadAssetGroups();
+    }
+
     /*----------------------------------------------------------------------------
         %%Function: loadManifest
         %%Qualified: ImageGrid.loadManifest
@@ -472,7 +479,11 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     onPreviousPage={() => this.setState({ page: page - 1 })}
                     onNextPage={() => this.setState({ page: page + 1 })}
                     onAuthChanged={() => void this.onAuthChanged()}
-                    onAssetsAdded={() => void this.loadManifest()}
+                    onAssetsAdded={() =>
+                    {
+                        void this.loadAssetGroups();
+                        void this.loadManifest();
+                    }}
                     onRefresh={() =>
                     {
                         void this.loadAssetGroups();
