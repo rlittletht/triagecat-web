@@ -19,6 +19,7 @@ TriageCat is a photo-triage application consisting of:
 - Use Fluent UI v9 components rather than Fluent UI v8.
 - Use TypeScript interfaces for component props and state.
 - In auth UI, determine whether to show login using `userEmail === undefined`, not a separate `showLoginLink` flag.
+- Store ImageZoom transformation UI state in `state.transformations` (TransformationEx), not in `rotateImage180` or `brightnessGamma` fields.
 
 ## C# conventions
 

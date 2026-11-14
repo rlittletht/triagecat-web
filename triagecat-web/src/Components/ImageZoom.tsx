@@ -62,6 +62,36 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
             });
     }
 
+    private commitPendingTransformations(): void
+    {
+        const { image } = this.props;
+        if (!image)
+            return;
+
+        const baseTransformations = new TransformationEx(image.assetTransformations ?? []);
+        const currentTransformations = this.state.transformations;
+
+        if (currentTransformations.rotation !== baseTransformations.rotation)
+            this.setAssetTransformation(image, AssetTransformationTypes.Rotate, String(currentTransformations.rotation));
+
+        if (currentTransformations.brightness !== baseTransformations.brightness)
+            this.setAssetTransformation(image, AssetTransformationTypes.BrightnessGamma, String(currentTransformations.brightness));
+
+        image.assetTransformations = currentTransformations.GetAssetTransformations(image.assetId);
+    }
+
+    private resetTransformations(): void
+    {
+        this.setState({ transformations: new TransformationEx(this.props.image?.assetTransformations ?? []) });
+    }
+
+    private navigateAway(onNavigate: () => void): void
+    {
+        this.commitPendingTransformations();
+        this.resetTransformations();
+        onNavigate();
+    }
+
     constructor(props: ImageZoomProps)
     {
         super(props);
@@ -88,7 +118,7 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
             <Dialog open={image !== undefined} onOpenChange={(_, data) =>
             {
                 if (!data.open)
-                    onDismiss();
+                    this.navigateAway(onDismiss);
             }}>
                 <DialogSurface
                     className="triage-image-viewer-surface"
@@ -100,7 +130,7 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                             appearance="secondary"
                             className="triage-image-viewer-close"
                             aria-label="Close image viewer"
-                            onClick={onDismiss}
+                            onClick={() => this.navigateAway(onDismiss)}
                             icon={<DismissRegular/>}
                         />
                         <Button
@@ -108,7 +138,7 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                             className="triage-image-viewer-previous"
                             aria-label="Previous image"
                             disabled={!canGoPrevious}
-                            onClick={onPrevious}
+                            onClick={() => this.navigateAway(onPrevious)}
                             icon={<RewindRegular/>}
                         />
                         <Button
@@ -116,7 +146,7 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                             className="triage-image-viewer-next"
                             aria-label="Next image"
                             disabled={!canGoNext}
-                            onClick={onNext}
+                            onClick={() => this.navigateAway(onNext)}
                             icon={<FastForwardRegular/>}
                         />
                         <DialogContent className="triage-image-viewer-content">
@@ -146,8 +176,6 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                 {
                                                     const newTransformations = this.state.transformations.SetBrightness(updatedBrightnessGamma);
                                                     this.setState({ transformations: newTransformations });
-                                                    this.setAssetTransformation(image, AssetTransformationTypes.BrightnessGamma, String(updatedBrightnessGamma));
-                                                    image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
                                                 }}
                                             />
                                             <div className="triage-image-viewer-actions">
@@ -158,8 +186,6 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                         const newRotate = (this.state.transformations.rotation + deltaRotate) % 360;
                                                         const newTransformations = this.state.transformations.SetRotation(newRotate);
                                                         this.setState({ transformations: newTransformations });
-                                                        this.setAssetTransformation(image, AssetTransformationTypes.Rotate, String(newRotate));
-                                                        image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
                                                     }}
                                                 />
                                                 <ImageRotateControl
@@ -169,8 +195,6 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                         const newRotate = (this.state.transformations.rotation + deltaRotate) % 360;
                                                         const newTransformations = this.state.transformations.SetRotation(newRotate);
                                                         this.setState({ transformations: newTransformations });
-                                                        this.setAssetTransformation(image, AssetTransformationTypes.Rotate, String(newRotate));
-                                                        image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
                                                     }}/>
                                                 <ImageRotateControl
                                                     rotate={90}
@@ -179,8 +203,6 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                         const newRotate = (this.state.transformations.rotation + deltaRotate) % 360;
                                                         const newTransformations = this.state.transformations.SetRotation(newRotate);
                                                         this.setState({ transformations: newTransformations });
-                                                        this.setAssetTransformation(image, AssetTransformationTypes.Rotate, String(newRotate));
-                                                        image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
                                                     }}/>
 
                                                 <ImageNotes
