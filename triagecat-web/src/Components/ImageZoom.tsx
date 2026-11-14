@@ -1,5 +1,7 @@
 import * as React from "react";
+import { IAppContext, TheAppContext } from "../Controller/AppContext";
 import { AssetEx } from "../Model/AssetEx";
+import { AssetTransformationTypes } from "../Model/AssetTransformation";
 import { DismissRegular, FastForwardRegular, RewindRegular } from "@fluentui/react-icons";
 import
 {
@@ -8,12 +10,14 @@ import
     DialogBody,
     DialogContent,
     DialogSurface,
-    Slider,
     Text
 } from "@fluentui/react-components";
+import { ImageBrightnessControl } from "./ImageBrightnessControl";
 import { ImagePriority } from "./ImagePriority";
 import { ImageNotes } from "./ImageNotes";
+import { ImageRotateControl } from "./ImageRotateControl";
 import { ImageTrash } from "./ImageTrash";
+import { TransformationEx } from "../Model/TransformationEx";
 
 export interface ImageZoomProps
 {
@@ -30,8 +34,7 @@ export interface ImageZoomProps
 
 interface ImageZoomState
 {
-    rotateImage180: boolean;
-    brightnessGamma: number;
+    transformations: TransformationEx;
 }
 
 /*----------------------------------------------------------------------------
@@ -39,6 +42,9 @@ interface ImageZoomState
 ----------------------------------------------------------------------------*/
 export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
 {
+    declare context: IAppContext;
+    static contextType = TheAppContext;
+
     private GetLeafFileName(path: string): string
     {
         const normalizedPath = path.split(/[?#]/)[0];
@@ -46,12 +52,21 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
         return segments[segments.length - 1] || path;
     }
 
+    private setAssetTransformation(image: AssetEx, transformation: string, value: string): void
+    {
+        void this.context.WebApi.AssetTransformations.SetAssetTransformation(
+            {
+                id: image.assetId,
+                transformation,
+                value
+            });
+    }
+
     constructor(props: ImageZoomProps)
     {
         super(props);
         this.state = {
-            rotateImage180: false,
-            brightnessGamma: 1
+            transformations: new TransformationEx(props.image?.assetTransformations ?? [])
         };
     }
 
@@ -60,14 +75,14 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
         const previousImageId = prevProps.image?.assetId;
         const currentImageId = this.props.image?.assetId;
 
-        if (previousImageId !== currentImageId && (this.state.rotateImage180 || this.state.brightnessGamma !== 1))
-            this.setState({ rotateImage180: false, brightnessGamma: 1 });
+        if (previousImageId !== currentImageId)
+            this.setState({ transformations: new TransformationEx(this.props.image?.assetTransformations ?? []) });
     }
 
     render(): React.ReactNode
     {
         const { image, onDismiss, onPriorityChanged, onNotesRequested, onTrashRequested, canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
-        const { rotateImage180, brightnessGamma } = this.state;
+        const { transformations } = this.state;
 
         return (
             <Dialog open={image !== undefined} onOpenChange={(_, data) =>
@@ -114,8 +129,8 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                             className="triage-image-viewer-image"
                                             alt={image.path}
                                             style={{
-                                                transform: rotateImage180 ? "rotate(180deg)" : undefined,
-                                                filter: `brightness(${brightnessGamma})`
+                                                transform: transformations.rotation ? `rotate(${transformations.rotation}deg)` : undefined,
+                                                filter: `brightness(${transformations.brightness})`
                                             }}
                                         />
                                         <div className="triage-image-viewer-controls">
@@ -125,25 +140,49 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                 priority={image.priority}
                                                 onPriorityChanged={priority => onPriorityChanged(image.assetId, priority)}
                                             />
-                                            <div className="triage-image-viewer-brightness">
-                                                <Text style={{ color: "white" }}>Brightness</Text>
-                                                <Slider
-                                                    min={50}
-                                                    max={300}
-                                                    step={5}
-                                                    value={Math.round(brightnessGamma * 100)}
-                                                    onChange={(_, data) => this.setState({ brightnessGamma: data.value / 100 })}
-                                                    aria-label="Image brightness"
-                                                />
-                                            </div>
+                                            <ImageBrightnessControl
+                                                brightnessGamma={transformations.brightness}
+                                                onBrightnessChanged={updatedBrightnessGamma =>
+                                                {
+                                                    const newTransformations = this.state.transformations.SetBrightness(updatedBrightnessGamma);
+                                                    this.setState({ transformations: newTransformations });
+                                                    this.setAssetTransformation(image, AssetTransformationTypes.BrightnessGamma, String(updatedBrightnessGamma));
+                                                    image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
+                                                }}
+                                            />
                                             <div className="triage-image-viewer-actions">
-                                                <Button
-                                                    size="small"
-                                                    appearance="subtle"
-                                                    className="triage-image-viewer-rotate"
-                                                    onClick={() => this.setState({ rotateImage180: !rotateImage180 })}>
-                                                    Rotate image
-                                                </Button>
+                                                <ImageRotateControl
+                                                    rotate={270}
+                                                    onRotateChanged={deltaRotate =>
+                                                    {
+                                                        const newRotate = (this.state.transformations.rotation + deltaRotate) % 360;
+                                                        const newTransformations = this.state.transformations.SetRotation(newRotate);
+                                                        this.setState({ transformations: newTransformations });
+                                                        this.setAssetTransformation(image, AssetTransformationTypes.Rotate, String(newRotate));
+                                                        image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
+                                                    }}
+                                                />
+                                                <ImageRotateControl
+                                                    rotate={180}
+                                                    onRotateChanged={deltaRotate =>
+                                                    {
+                                                        const newRotate = (this.state.transformations.rotation + deltaRotate) % 360;
+                                                        const newTransformations = this.state.transformations.SetRotation(newRotate);
+                                                        this.setState({ transformations: newTransformations });
+                                                        this.setAssetTransformation(image, AssetTransformationTypes.Rotate, String(newRotate));
+                                                        image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
+                                                    }}/>
+                                                <ImageRotateControl
+                                                    rotate={90}
+                                                    onRotateChanged={deltaRotate =>
+                                                    {
+                                                        const newRotate = (this.state.transformations.rotation + deltaRotate) % 360;
+                                                        const newTransformations = this.state.transformations.SetRotation(newRotate);
+                                                        this.setState({ transformations: newTransformations });
+                                                        this.setAssetTransformation(image, AssetTransformationTypes.Rotate, String(newRotate));
+                                                        image.assetTransformations = newTransformations.GetAssetTransformations(image.assetId);
+                                                    }}/>
+
                                                 <ImageNotes
                                                     image={image}
                                                     onNotesRequested={onNotesRequested}

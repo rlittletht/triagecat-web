@@ -24,7 +24,9 @@ export class Assets extends TtApiBase
     {
         return {
             ...this.NormalizeAsset(asset),
-            triaged: asset.triaged ? true : false
+            triaged: asset.triaged ? true : false,
+            trashed: asset.trashed ? true : false,
+            assetTransformations: asset.assetTransformations ?? []
         };
     }
 

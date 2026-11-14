@@ -6,6 +6,7 @@ import { ImageTrash } from "./ImageTrash";
 import { TriageState } from "./TriageState";
 
 import "../Styles//ImageTile.css";
+import { TransformationEx } from "../Model/TransformationEx";
 
 interface ImageTileProps
 {
@@ -22,13 +23,19 @@ export class ImageTile extends React.PureComponent<ImageTileProps>
 {
     render(): React.ReactNode
     {
-        const { image, onNotesRequested, onImageClicked } = this.props;
+        const {image, onNotesRequested, onImageClicked} = this.props;
+        const transformations = new TransformationEx(image.assetTransformations ?? []);
+
         return (
             <div className="triage-image-tile">
                 <img
                     src={image.path}
                     loading="lazy"
                     decoding="async"
+                    style={{
+                        transform: transformations.rotation ? `rotate(${transformations.rotation}deg)` : undefined,
+                        filter: `brightness(${transformations.brightness})`
+                    }}
                     onClick={() => onImageClicked?.(image)}/>
                 <div className="triage-tile-overlay">
                     <ImagePriority

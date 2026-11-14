@@ -77,10 +77,15 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
     ----------------------------------------------------------------------------*/
     componentDidMount(): void
     {
-        this.applyTileSizePreference(this.context.userPreferences.tileSize);
-        void this.loadAssetGroups();
-        void this.loadManifest();
-        void this.loadCurrentUser();
+        this.doLoadAll();
+    }
+
+    async doLoadAll(): Promise<void>
+    {
+        await this.applyTileSizePreference(this.context.userPreferences.tileSize);
+        await this.loadCurrentUser();
+        await this.loadManifest();
+        await this.loadAssetGroups();
     }
 
     /*----------------------------------------------------------------------------
@@ -98,12 +103,12 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             this.scrollAreaRef.current?.scrollTo({ top: 0, behavior: "auto" });
     }
 
-    private async reloadEverything(): Promise<void>
-    {
-        await this.loadCurrentUser();
-        await this.loadManifest();
-        await this.loadAssetGroups();
-    }
+//    private async reloadEverything(): Promise<void>
+//    {
+//        await this.loadCurrentUser();
+//        await this.loadManifest();
+//        await this.loadAssetGroups();
+//    }
 
     /*----------------------------------------------------------------------------
         %%Function: loadManifest
