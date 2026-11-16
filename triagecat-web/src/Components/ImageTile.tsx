@@ -45,6 +45,8 @@ export class ImageTile extends React.PureComponent<ImageTileProps>
                     <div className="triage-tile-actions">
                         <TriageState
                             triaged={image.triaged}
+                            buttonClassName="triage-triaged-button"
+                            buttonAppearance="subtle"
                             imagePath={image.path}
                             onTriagedChanged={triaged => this.props.onTriagedChanged(image.assetId, triaged)}
                         />

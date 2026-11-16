@@ -533,6 +533,7 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     onPrevious={onPrevious}
                     onNext={onNext}
                     onPriorityChanged={onPriorityChanged}
+                    onTriagedChanged={onTriageChanged}
                     onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
                     onTrashRequested={onZoomTrashRequested}/>
                 <ImageNotesDialog

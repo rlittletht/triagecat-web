@@ -19,6 +19,7 @@ import { ImageRotateControl } from "./ImageRotateControl";
 import { ImageTrash } from "./ImageTrash";
 import { TransformationEx } from "../Model/TransformationEx";
 import { GammaImage } from "./GammaImage";
+import { TriageState } from "./TriageState";
 
 export interface ImageZoomProps
 {
@@ -27,6 +28,7 @@ export interface ImageZoomProps
     onPriorityChanged: (id: string, priority: number) => void;
     onNotesRequested: (image: AssetEx) => void;
     onTrashRequested: (image: AssetEx) => void;
+    onTriagedChanged: (id: string, triaged: boolean) => void;
     canGoPrevious: boolean;
     canGoNext: boolean;
     onPrevious: () => void;
@@ -203,7 +205,12 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                         const newTransformations = this.state.transformations.SetRotation(newRotate);
                                                         this.setState({ transformations: newTransformations });
                                                     }}/>
-
+                                                <TriageState
+                                                    triaged={image.triaged}
+                                                    buttonClassName="triage-triaged-button"
+                                                    buttonAppearance="subtle"
+                                                    imagePath={image.path}
+                                                    onTriagedChanged={triaged => this.props.onTriagedChanged(image.assetId, triaged)}/>
                                                 <ImageNotes
                                                     image={image}
                                                     onNotesRequested={onNotesRequested}

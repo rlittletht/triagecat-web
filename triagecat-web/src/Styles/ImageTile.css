@@ -46,7 +46,7 @@
 }
 
 .triage-triaged-button {
-    min-width: 0;
+    color: white !important;
 }
 
 .triage-notes-indicator {
