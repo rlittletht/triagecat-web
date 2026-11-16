@@ -18,6 +18,7 @@ import { ImageNotes } from "./ImageNotes";
 import { ImageRotateControl } from "./ImageRotateControl";
 import { ImageTrash } from "./ImageTrash";
 import { TransformationEx } from "../Model/TransformationEx";
+import { GammaImage } from "./GammaImage";
 
 export interface ImageZoomProps
 {
@@ -154,14 +155,12 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                 image
                                     ? <>
                                         <Text className="triage-image-viewer-filename">{this.GetLeafFileName(image.path)}</Text>
-                                        <img
+                                        <GammaImage
                                             src={image.path}
                                             className="triage-image-viewer-image"
                                             alt={image.path}
-                                            style={{
-                                                transform: transformations.rotation ? `rotate(${transformations.rotation}deg)` : undefined,
-                                                filter: `brightness(${transformations.brightness})`
-                                            }}
+                                            gamma={transformations.brightness}
+                                            rotation={transformations.rotation}
                                         />
                                         <div className="triage-image-viewer-controls">
                                             <ImagePriority

@@ -7,6 +7,7 @@ import { TriageState } from "./TriageState";
 
 import "../Styles//ImageTile.css";
 import { TransformationEx } from "../Model/TransformationEx";
+import { GammaImage } from "./GammaImage";
 
 interface ImageTileProps
 {
@@ -28,14 +29,12 @@ export class ImageTile extends React.PureComponent<ImageTileProps>
 
         return (
             <div className="triage-image-tile">
-                <img
+                <GammaImage
                     src={image.path}
                     loading="lazy"
                     decoding="async"
-                    style={{
-                        transform: transformations.rotation ? `rotate(${transformations.rotation}deg)` : undefined,
-                        filter: `brightness(${transformations.brightness})`
-                    }}
+                    gamma={transformations.brightness}
+                    rotation={transformations.rotation}
                     onClick={() => onImageClicked?.(image)}/>
                 <div className="triage-tile-overlay">
                     <ImagePriority
