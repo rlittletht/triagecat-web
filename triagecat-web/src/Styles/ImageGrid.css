@@ -7,7 +7,8 @@
     overflow: hidden;
 }
 
-.triage-toolbar-lines {
+.triage-toolbar-lines
+{
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -28,7 +29,8 @@
     border-bottom: 1px solid #ddd;
 }
 
-.triage-filters {
+.triage-filters
+{
     display: flex;
     align-items: center;
     gap: 12px;
@@ -51,7 +53,8 @@
     gap: 12px;
 }
 
-.triage-options {
+.triage-options
+{
     display: flex;
     align-items: center;
     gap: 12px;
@@ -96,17 +99,6 @@
     padding: 0;
 }
 
-.triage-image-viewer-filename {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    color: white;
-    z-index: 1;
-    background: rgba(0, 0, 0, 0.45);
-    padding: 2px 8px;
-    border-radius: 4px;
-}
-
 .triage-image-viewer-body
 {
     height: 100%;
@@ -141,7 +133,8 @@
     z-index: 1;
 }
 
-.triage-image-viewer-content {
+.triage-image-viewer-content
+{
     height: 100%;
     display: flex;
     align-items: center;
@@ -167,7 +160,34 @@
     height: auto;
 }
 
-.triage-image-viewer-controls {
+.triage-image-viewer-filename
+{
+    background: rgba(0, 0, 0, 0.45);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.triage-image-viewer-caption
+{
+}
+
+.zoom-header-line {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 48px;
+    color: white;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 6px 8px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.triage-image-viewer-controls
+{
     position: absolute;
     bottom: 0;
     left: 0;
@@ -180,13 +200,15 @@
     z-index: 1;
 }
 
-.triage-image-viewer-actions {
+.triage-image-viewer-actions
+{
     display: flex;
     align-items: center;
     gap: 4px;
 }
 
-.triage-image-viewer-brightness {
+.triage-image-viewer-brightness
+{
     min-width: 180px;
 }
 

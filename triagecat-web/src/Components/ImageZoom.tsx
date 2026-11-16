@@ -20,6 +20,7 @@ import { ImageTrash } from "./ImageTrash";
 import { TransformationEx } from "../Model/TransformationEx";
 import { GammaImage } from "./GammaImage";
 import { TriageState } from "./TriageState";
+import { ImageZoomHeader } from "./ImageZoomHeader";
 
 export interface ImageZoomProps
 {
@@ -156,7 +157,7 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                             {
                                 image
                                     ? <>
-                                        <Text className="triage-image-viewer-filename">{this.GetLeafFileName(image.path)}</Text>
+                                        <ImageZoomHeader assetName={this.GetLeafFileName(image.path)} notes={image.notes} />
                                         <GammaImage
                                             src={image.path}
                                             className="triage-image-viewer-image"

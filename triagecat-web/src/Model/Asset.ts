@@ -6,6 +6,7 @@ export interface Asset
     notes: string;
     priority: number;
     trashed: boolean;
+    triaged: boolean;
 }
 
 export const EmptyAsset: Asset = {
@@ -13,5 +14,6 @@ export const EmptyAsset: Asset = {
     path: "",
     notes: "",
     priority: 0,
-    trashed: false
+    trashed: false,
+    triaged: false
 };
