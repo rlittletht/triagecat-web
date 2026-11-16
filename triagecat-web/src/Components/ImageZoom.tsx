@@ -9,8 +9,7 @@ import
     Dialog,
     DialogBody,
     DialogContent,
-    DialogSurface,
-    Text
+    DialogSurface
 } from "@fluentui/react-components";
 import { ImageBrightnessControl } from "./ImageBrightnessControl";
 import { ImagePriority } from "./ImagePriority";
@@ -96,6 +95,31 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
         onNavigate();
     }
 
+    private onDialogKeyDown(ev: React.KeyboardEvent<HTMLDivElement>): void
+    {
+        const { canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
+        const key = ev.key.toLowerCase();
+
+        if (ev.key === "ArrowLeft" || key === "p")
+        {
+            if (!canGoPrevious)
+                return;
+
+            ev.preventDefault();
+            this.navigateAway(onPrevious);
+            return;
+        }
+
+        if (ev.key === "ArrowRight" || key === "n")
+        {
+            if (!canGoNext)
+                return;
+
+            ev.preventDefault();
+            this.navigateAway(onNext);
+        }
+    }
+
     constructor(props: ImageZoomProps)
     {
         super(props);
@@ -127,6 +151,7 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                 <DialogSurface
                     className="triage-image-viewer-surface"
                     style={{ width: "90vw", maxWidth: "90vw", height: "90vh", maxHeight: "90vh" }}
+                    onKeyDown={(ev) => this.onDialogKeyDown(ev)}
                 >
                     <DialogBody className="triage-image-viewer-body">
                         <Button

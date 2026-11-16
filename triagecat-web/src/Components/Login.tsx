@@ -82,6 +82,15 @@ export class Login extends React.Component<LoginProps, LoginState>
         }
     }
 
+    private onDialogKeyDown(ev: React.KeyboardEvent<HTMLDivElement>): void
+    {
+        if (ev.key !== "Enter" || this.state.submitting)
+            return;
+
+        ev.preventDefault();
+        void this.doLogin();
+    }
+
     render(): React.ReactNode
     {
         const { open, email, password, submitting, error } = this.state;
@@ -94,7 +103,7 @@ export class Login extends React.Component<LoginProps, LoginState>
                     this.setState({ open: true, error: undefined });
                 }}>Login</Link>
                 <Dialog open={open} onOpenChange={(_, data) => this.setState({ open: data.open })}>
-                    <DialogSurface>
+                    <DialogSurface onKeyDown={(ev) => this.onDialogKeyDown(ev)}>
                         <DialogBody>
                             <DialogTitle>Login</DialogTitle>
                             <DialogContent>

@@ -20,7 +20,6 @@ export class TriageState extends React.PureComponent<TriageStateProps>
         return (
             <Button
                 size="small"
-                appearance={triaged ? "primary" : "secondary"}
                 className={this.props.buttonClassName}
                 appearance={this.props.buttonAppearance}
                 aria-pressed={triaged}
