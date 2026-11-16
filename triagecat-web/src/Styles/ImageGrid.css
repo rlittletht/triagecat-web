@@ -161,6 +161,12 @@
     transform-origin: center center;
 }
 
+.triage-image-viewer-image-rotated-quarter
+{
+    width: auto;
+    height: auto;
+}
+
 .triage-image-viewer-controls {
     position: absolute;
     bottom: 0;
