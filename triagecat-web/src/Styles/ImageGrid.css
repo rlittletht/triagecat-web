@@ -169,9 +169,13 @@
 
 .triage-image-viewer-caption
 {
+    background: rgba(0, 0, 0, 0.45);
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
-.zoom-header-line {
+.zoom-header-line
+{
     position: absolute;
     top: 12px;
     left: 12px;
