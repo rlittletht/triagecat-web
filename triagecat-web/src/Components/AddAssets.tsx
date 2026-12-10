@@ -14,6 +14,7 @@ import
     Text,
     Textarea
 } from "@fluentui/react-components";
+import { ThetacatTriageCatTransformMap } from "../Model/AssetTransformation";
 
 export interface AddAssetsProps
 {
@@ -28,6 +29,13 @@ interface AddAssetsState
     assetPathsText: string;
     submitting: boolean;
     error?: string;
+}
+
+interface ExtractTransformResult
+{
+    found: boolean;
+    parameter: string | undefined;
+    description: string;
 }
 
 /*----------------------------------------------------------------------------
@@ -50,6 +58,62 @@ export class AddAssets extends React.Component<AddAssetsProps, AddAssetsState>
         };
     }
 
+    private extractTransformation(transformString: string, description: string): ExtractTransformResult
+    {
+        // Escape any regular expression characters in the substring.
+        const escaped = transformString.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        const regex = new RegExp(
+            `(^|,)${escaped}(?:\\(([^)]*)\\))?(,|$)`
+        );
+
+        const match = regex.exec(description);
+
+        if (!match)
+        {
+            return {
+                found: false,
+                parameter: undefined,
+                description
+            };
+        }
+
+        // Preserve a separating comma if there is text on both sides.
+        const replacement = match[1] && match[3] ? "," : "";
+
+        const remaining =
+            description.substring(0, match.index) + replacement + description.substring(match.index + match[0].length);
+
+        return {
+            found: true,
+            parameter: match[2],
+            description: remaining.replace(/^,+|,+$/g, "")
+        };
+    }
+
+    private expandTransformationsFromAssetNotes(addAsset: AddAsset)
+    {
+        if (!addAsset.notes)
+            return;
+
+        for (const [transformTag, transformType] of ThetacatTriageCatTransformMap.entries())
+        {
+            const result = this.extractTransformation(transformTag, addAsset.notes);
+
+            if (result.found)
+            {
+                addAsset.notes = result.description;
+                addAsset.assetTransformations = addAsset.assetTransformations || [];
+                addAsset.assetTransformations.push(
+                    {
+                        id: "",
+                        transformation: transformType,
+                        value: result.parameter || "true"
+                    });
+            }
+        }
+    }
+
     private parseLines(input: string): AddAsset[]
     {
         const lines = input.split(/\r?\n/);
@@ -61,8 +125,8 @@ export class AddAssets extends React.Component<AddAssetsProps, AddAssetsState>
                 .split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
                 .map((value) => value.trim().replace(/^"(.*)"$/, "$1").replace(/""/g, "\""));
 
-            const addAsset: AddAsset = { path: splitCsv[0], notes: splitCsv[1] || undefined };
-
+            const addAsset: AddAsset = {path: splitCsv[0], notes: splitCsv[1] || undefined };
+            this.expandTransformationsFromAssetNotes(addAsset);
             assets.push(addAsset);
         }
 
