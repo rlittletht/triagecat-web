@@ -3,6 +3,7 @@ import { AssetEx } from "../Model/AssetEx";
 import { ImagePriority } from "./ImagePriority";
 import { ImageNotes } from "./ImageNotes";
 import { ImageTrash } from "./ImageTrash";
+import { ImageDelete } from "./ImageDelete";
 import { TriageState } from "./TriageState";
 
 import "../Styles//ImageTile.css";
@@ -16,15 +17,17 @@ interface ImageTileProps
     onRatingChanged: (id: string, rating: number) => void;
     onTriagedChanged: (id: string, triaged: boolean) => void;
     onTrashRequested: (image: AssetEx) => void;
+    onDeleteRequested: (image: AssetEx) => void;
     onNotesRequested: (image: AssetEx) => void;
     onImageClicked?: (image: AssetEx) => void;
+    showDeleteAsset: boolean;
 }
 
 export class ImageTile extends React.PureComponent<ImageTileProps>
 {
     render(): React.ReactNode
     {
-        const {image, onNotesRequested, onImageClicked} = this.props;
+        const {image, onNotesRequested, onImageClicked, showDeleteAsset} = this.props;
         const transformations = new TransformationEx(image.assetTransformations ?? []);
 
         return (
@@ -61,6 +64,14 @@ export class ImageTile extends React.PureComponent<ImageTileProps>
                             buttonClassName="triage-trash-button"
                             onTrashRequested={() => this.props.onTrashRequested(image)}
                         />
+                        {
+                            showDeleteAsset &&
+                            <ImageDelete
+                                imagePath={image.path}
+                                buttonClassName="triage-delete-button"
+                                onDeleteRequested={() => this.props.onDeleteRequested(image)}
+                            />
+                        }
                     </div>
                 </div>
                 {image.notes && <span className="triage-notes-indicator" title="Has notes"/>}

@@ -35,6 +35,25 @@ export class Assets extends TtApiBase
         super(apiInterop, AppContext);
     }
 
+    async DeleteAsset(assetId: string): Promise<number>
+    {
+        try
+        {
+            const results = await this.ApiInterop.FetchPost<number>(
+                "api/assets/DeleteAssets",
+                [assetId]
+            );
+
+            return results;
+        }
+        catch (e)
+        {
+            this.AppContext.Messages.error(["Error deleting asset", `${e}`], MessageTypes.MessageBar);
+        }
+
+        return 0;
+    }
+
     /*----------------------------------------------------------------------------
         %%Function: GetAuthInfo
         %%Qualified: Auth.GetAuthInfo

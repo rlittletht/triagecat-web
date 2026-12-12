@@ -222,6 +222,34 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             this.persistUserAssetStatus(baseAsset, updatedAsset);
     }
 
+    private async deleteAsset(baseAsset: AssetEx): Promise<boolean>
+    {
+        if (!window.confirm("Are you sure you want to permanently delete this asset?"))
+            return false;
+
+        const deletedCount = await this.context.WebApi.Assets.DeleteAsset(baseAsset.assetId);
+        if (deletedCount <= 0)
+            return false;
+
+        this.setState(state =>
+        {
+            const images = state.images.filter(image => image.assetId !== baseAsset.assetId);
+            const totalPages = Math.max(1, Math.ceil(images.length / state.pageSize));
+            const page = Math.min(state.page, totalPages);
+            const isEditingRemovedImage = state.editingId === baseAsset.assetId;
+
+            return {
+                images,
+                viewingImage: state.viewingImage?.assetId === baseAsset.assetId ? undefined : state.viewingImage,
+                editingId: isEditingRemovedImage ? undefined : state.editingId,
+                draftNotes: isEditingRemovedImage ? "" : state.draftNotes,
+                page
+            };
+        });
+
+        return true;
+    }
+
 
     //return true if we should move away from this item
     private trashAsset(baseAsset: AssetEx): boolean
@@ -468,6 +496,13 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
             }
         }
 
+        const onZoomDeleteRequested = async (selected: AssetEx) =>
+        {
+            const deleted = await this.deleteAsset(selected);
+            if (deleted && canGoNext)
+                onNext();
+        }
+
         return (
             <div className="triage-container">
                 <ImageGridToolbar
@@ -516,9 +551,11 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                                             key={image.assetId}
                                             image={image}
                                             tilesize={tileSize}
+                                            showDeleteAsset={this.context.authInfo.showDeleteAsset}
                                             onRatingChanged={onRatingChanged}
                                             onTriagedChanged={onTriageChanged}
                                             onTrashRequested={selected => this.trashAsset(selected)}
+                                            onDeleteRequested={selected => void this.deleteAsset(selected)}
                                             onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
                                             onImageClicked={selectedImage => this.onImageTileClicked(selectedImage)}/>
                                             ))
@@ -532,9 +569,11 @@ export class ImageGrid extends React.Component<ImageGridProps, State>
                     canGoNext={canGoNext}
                     onPrevious={onPrevious}
                     onNext={onNext}
+                    showDeleteAsset={this.context.authInfo.showDeleteAsset}
                     onPriorityChanged={onPriorityChanged}
                     onTriagedChanged={onTriageChanged}
                     onNotesRequested={selected => this.setState({ editingId: selected.assetId, draftNotes: selected.notes ?? "" })}
+                    onDeleteRequested={selected => void onZoomDeleteRequested(selected)}
                     onTrashRequested={onZoomTrashRequested}/>
                 <ImageNotesDialog
                     open={editingId !== undefined}

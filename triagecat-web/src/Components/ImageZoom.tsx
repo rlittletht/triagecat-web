@@ -15,6 +15,7 @@ import { ImageBrightnessControl } from "./ImageBrightnessControl";
 import { ImagePriority } from "./ImagePriority";
 import { ImageNotes } from "./ImageNotes";
 import { ImageRotateControl } from "./ImageRotateControl";
+import { ImageDelete } from "./ImageDelete";
 import { ImageTrash } from "./ImageTrash";
 import { TransformationEx } from "../Model/TransformationEx";
 import { GammaImage } from "./GammaImage";
@@ -28,6 +29,8 @@ export interface ImageZoomProps
     onPriorityChanged: (id: string, priority: number) => void;
     onNotesRequested: (image: AssetEx) => void;
     onTrashRequested: (image: AssetEx) => void;
+    onDeleteRequested: (image: AssetEx) => void;
+    showDeleteAsset: boolean;
     onTriagedChanged: (id: string, triaged: boolean) => void;
     canGoPrevious: boolean;
     canGoNext: boolean;
@@ -139,7 +142,7 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
 
     render(): React.ReactNode
     {
-        const { image, onDismiss, onPriorityChanged, onNotesRequested, onTrashRequested, canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
+        const { image, onDismiss, onPriorityChanged, onNotesRequested, onTrashRequested, onDeleteRequested, showDeleteAsset, canGoPrevious, canGoNext, onPrevious, onNext } = this.props;
         const { transformations } = this.state;
 
         return (
@@ -248,6 +251,14 @@ export class ImageZoom extends React.Component<ImageZoomProps, ImageZoomState>
                                                     buttonClassName="triage-image-viewer-trash"
                                                     onTrashRequested={() => onTrashRequested(image)}
                                                 />
+                                                {
+                                                    showDeleteAsset &&
+                                                    <ImageDelete
+                                                        imagePath={image.path}
+                                                        buttonClassName="triage-delete-button"
+                                                        onDeleteRequested={() => onDeleteRequested(image)}
+                                                    />
+                                                }
                                             </div>
                                         </div>
                                     </>

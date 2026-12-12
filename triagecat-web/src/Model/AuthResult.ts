@@ -6,6 +6,7 @@ export interface AuthResult
     showDatabaseRepair: boolean;
     allowResetPassword: boolean;
     showAddAssets: boolean;
+    showDeleteAsset: boolean;
 
 }
 
@@ -15,5 +16,6 @@ export const EmptyAuthResult: AuthResult = {
     email: "",
     showDatabaseRepair: false,
     allowResetPassword: false,
-    showAddAssets: false
+    showAddAssets: false,
+    showDeleteAsset: false
 };

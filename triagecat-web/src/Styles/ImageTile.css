@@ -39,6 +39,10 @@
     color: white !important;
 }
 
+.triage-delete-button {
+    color: #ff8080 !important;
+}
+
 .triage-tile-actions {
     display: flex;
     align-items: center;
